@@ -1,6 +1,6 @@
 # Ulbris Backpack Battles
 
-Versão **0.7.10** — Adição de perfil, salvar partidas e mudança de UX.
+Versão **0.7.15** — Continuar jornada melhorada, voltar às compras removido por enquanto.
 
 Cadastro por usuário e senha, perfil com Arthur, jornadas vinculadas à conta no
 banco local, proteção ao trocar contas, ajustes nos botões e continuidade do
@@ -29,11 +29,11 @@ vencedora. [Artes, arquivos e prompts](docs/art/items/README.md).
 
 A jornada é salva automaticamente após compras, vendas, alterações
 de ofertas e organização da mochila (ações rápidas são agrupadas em 250 ms),
-ao sair da loja e após processar cada batalha. **Continuar jornada** aparece
+ao sair da loja, ao entrar na batalha e após processar seu resultado. **Continuar jornada** aparece
 no menu inicial e no lobby, restaurando classe, ouro, rodada, vidas, itens,
 reserva, posições, giros, ofertas fixadas, Juramento e grupo de adversários.
-Fechar durante o combate retoma a preparação anterior; o combate não é salvo
-no meio. A escolha entre terminar e continuar no infinito também é preservada.
+Fechar durante o combate reinicia a mesma batalha ao continuar, com os atributos
+restaurados. A escolha entre terminar e continuar no infinito também é preservada.
 Iniciar outra jornada pede confirmação antes de substituir o save existente;
 uma jornada encerrada libera o espaço de salvamento.
 
@@ -487,10 +487,12 @@ o inventário de preparação não é alterado.
 
 Ataques prontos no mesmo instante são calculados antes de aplicar os danos dos
 dois lados. Ambos podem morrer juntos e empatar. Ao terminar, a arena mostra
-vitória, derrota ou empate e congela o combate. Após 1,6 segundo, retorna
+vitória, derrota ou empate e congela o combate. Após 2,6 segundos, retorna
 automaticamente às compras, processa as fusões e avança a rodada. O botão
-**Voltar às compras** fica desabilitado durante o combate e é liberado após
-o resultado. Entrar novamente na arena começa outro combate com os atributos cheios.
+**Voltar às compras** permanece oculto e desativado, com código preservado para uso futuro.
+Sair durante as compras e usar **Continuar jornada** retoma a loja salva.
+Sair durante uma batalha e continuar reinicia a mesma rodada diretamente na arena,
+com vida e atributos restaurados e velocidade 1x, sem conceder renda nem aplicar fusões antes do resultado.
 Redimensionar a janela durante a luta preserva o combate em andamento.
 
 Dano, cura, bloqueio e armadura foram reduzidos para 60% dos valores da versão

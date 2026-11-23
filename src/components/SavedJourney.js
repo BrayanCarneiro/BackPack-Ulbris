@@ -44,7 +44,8 @@ export default function addSavedJourney(scene, x, y) {
     const current = loadRun();
     if (current.status !== 'ok') { scene.scene.restart(); return; }
     scene.registry.set('selectedCharacter', current.session.classId);
-    scene.scene.start(current.phase === 'victory' ? 'VictoryChoiceScene' : 'ShopScene',
+    scene.scene.start(current.phase === 'victory' ? 'VictoryChoiceScene'
+      : current.phase === 'battle' ? 'BattleScene' : 'ShopScene',
       { session: current.session });
   }, { width: 480, height: 76, fontSize: 28 });
   scene.continueJourneyButton = button;

@@ -155,7 +155,14 @@ try {
     console.log(JSON.stringify({ screenshotPath: shopPath }));
     await tap('prep.battleButton',touch);
     await evaluate(`smokeAssert(smokeGame.scene.isActive('BattleScene'),'battle starts')`);
-    // Reload the document during combat; save must remain at preparation.
+    // Reload during combat; continuing must start the same battle again.
+    const savedBattleGold = await evaluate(`(()=>{
+      const battle=smokeGame.scene.getScene('BattleScene');
+      smokeAdvanceBattle(battle,5000);
+      smokeAssert(battle.combat.elapsedMs>=5000,'battle advanced before reload');
+      smokeAssert(!battle.returnButton.visible&&!battle.returnButton.input.enabled,'manual return remains disabled');
+      return battle.session.gold;
+    })()`);
     await send('Page.reload');
     for(let i=0;i<200;i++) {
       await new Promise(resolve=>setTimeout(resolve,50));
@@ -177,9 +184,25 @@ try {
     console.log(JSON.stringify({ screenshotPath }));
     await tap('smokeGame.scene.getScene("MenuScene").continueJourneyButton',touch);
     await evaluate(`(()=>{
-      window.prep=smokeGame.scene.getScene('ShopScene');
-      smokeAssert(prep.session.round===1&&prep.session.pendingFusions===null,'resume before interrupted combat');
-      smokeAssert(prep.session.board.items[0].x===0&&prep.session.offers[5].locked,'page reload preserves state');
+      const battle=smokeGame.scene.getScene('BattleScene');
+      smokeAssert(battle.sys.isActive(),'continue opens battle directly');
+      smokeAssert(battle.session.round===1&&battle.session.pendingFusions!==null,'resume same round in combat');
+      smokeAssert(battle.combat.elapsedMs<5000&&battle.battleSpeed===1,'interrupted battle restarts');
+      smokeAssert(battle.session.board.items[0].x===0&&battle.session.offers[5].locked,'page reload preserves state');
+      smokeAssert(battle.session.gold===${savedBattleGold},'restart does not grant income');
+    })()`);
+    await tap('({x:smokeGame.scale.width/2-320,y:62})',touch);
+    await evaluate(`smokeAssert(smokeGame.scene.isActive('ExitConfirmScene'),'battle exit asks for confirmation')`);
+    await tap('({x:smokeGame.scale.width/2-140,y:720+(smokeGame.scale.height-1280)/2})',touch);
+    await tap('smokeGame.scene.getScene("LobbyScene").continueJourneyButton',touch);
+    await evaluate(`(async()=>{
+      const battle=smokeGame.scene.getScene('BattleScene');
+      smokeAssert(battle.sys.isActive()&&battle.session.round===1,'menu exit resumes same battle');
+      smokeAssert(battle.session.gold===${savedBattleGold},'menu restart does not grant income');
+      battle.battleClock={tick:()=>180000};battle.update();await smokeWait();
+      const {loadRun}=await import('/src/systems/RunSave.js');
+      smokeAssert(smokeGame.scene.isActive('ShopScene')&&loadRun().phase==='shop','completed battle saves shop');
+      smokeAssert(loadRun().session.round===2,'completed battle advances round once');
     })()`);
     await evaluate(`(async()=>{await smokeStart('CharacterSelectScene');})()`);
     await tap('smokeGame.scene.getScene("CharacterSelectScene").selectButton',touch);

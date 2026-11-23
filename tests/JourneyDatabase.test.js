@@ -63,6 +63,19 @@ test('preserva loja, mochila, reserva e rotação; rejeita save inválido sem de
   assert.equal((await api.call('/api/run', undefined, user)).data.raw, raw);
 });
 
+test('a conta salva a fase de batalha e recupera a mesma rodada para reiniciá-la', async t => {
+  const api = await app(t), user = await api.register();
+  const session = decodeRun(prepared()).session;
+  session.beginBattle();
+  const raw = encodeRun(session, 'battle', user.id);
+  assert.equal((await api.call('/api/run', operation(0, raw), user)).status, 200);
+  const saved = decodeRun((await api.call('/api/run', undefined, user)).data.raw);
+  assert.equal(saved.phase, 'battle');
+  assert.equal(saved.session.round, session.round);
+  assert.equal(saved.session.gold, session.gold);
+  assert.equal(saved.session.beginBattle(), true);
+});
+
 test('gravação idempotente, conflito entre abas e tombstone impedem duplicação e ressurreição', async t => {
   const api = await app(t), user = await api.register();
   const first = operation(0, prepared());

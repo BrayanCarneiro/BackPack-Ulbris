@@ -58,7 +58,10 @@ function unpackBoard(data, classId) {
 }
 
 export function encodeRun(session, phase = 'shop', ownerId) {
-  check(session.pendingFusions === null && ['shop', 'victory'].includes(phase));
+  check(['shop', 'battle', 'victory'].includes(phase));
+  check(phase === 'battle'
+    ? session.pendingFusions !== null && !session.runResult
+    : session.pendingFusions === null);
   const raw = JSON.stringify({ format: FORMAT, rules: RULES, savedAt: Date.now(), phase,
     ...(ownerId === undefined ? {} : { ownerId }),
     state: { ...Object.fromEntries(counters.map(key => [key, session[key]])),
@@ -75,7 +78,7 @@ export function decodeRun(raw) {
   check(data?.format === FORMAT && data.rules === RULES && Number.isFinite(data.savedAt));
   check(!Object.hasOwn(data, 'ownerId') || data.ownerId === null
     || (typeof data.ownerId === 'string' && /^[a-zA-Z0-9-]{1,100}$/.test(data.ownerId)));
-  check(['shop', 'victory'].includes(data.phase));
+  check(['shop', 'battle', 'victory'].includes(data.phase));
   const state = data.state;
   check(state && characters.some(character => character.id === state.classId));
   check(counters.every(key => integer(state[key])) && state.round >= 1 && state.lives > 0 && state.lives <= 5);
@@ -103,6 +106,7 @@ export function decodeRun(raw) {
   }
   session.winningBoard = state.winningBoard ? unpackBoard(state.winningBoard, state.classId) : null;
   check(data.phase !== 'victory' || session.winningBoard);
+  if (data.phase === 'battle') check(session.getCompletionError() === null);
   return { session, phase: data.phase, savedAt: data.savedAt,
     ...(Object.hasOwn(data, 'ownerId') ? { ownerId: data.ownerId } : {}) };
 }

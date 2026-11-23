@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import ShoppingSession from '../src/systems/ShoppingSession.js';
 import Combat from '../src/systems/Combat.js';
+import { createOpponent } from '../src/data/opponents.js';
 import { SAVE_KEY, encodeRun, decodeRun, loadRun, autoSave, saveRun, clearRun, setRunOwner } from '../src/systems/RunSave.js';
 
 function prepared() {
@@ -44,7 +45,7 @@ test('retoma compras, posições, giros, reserva e adversários com objetos func
   assert.equal(fused.board.items[1].id, 'sword#2');
 });
 
-test('preserva Juramento e escolha de fusão sem salvar batalha em andamento', () => {
+test('preserva Juramento e escolha de fusão e impede salvar combate como compras', () => {
   const session = prepared();
   session.board.items[0].oathBattles = 1;
   session.board.items[0].fusionTargetId = 'refined-iron';
@@ -75,6 +76,38 @@ test('retoma a escolha das dez vitórias e o infinito sem pagar renda duas vezes
   assert.equal(endless.gold, gold);
   assert.equal(endless.continueEndless(), false);
   assert.equal(endless.gold, gold);
+});
+
+test('retoma a mesma rodada no início da batalha sem duplicar renda, Juramento ou fusões', () => {
+  const session = prepared();
+  session.board.move('item', 'refined-iron', 1, 1);
+  session.board.items[0].oathBattles = 1;
+  session.beginBattle();
+  const pendingFusions = structuredClone(session.pendingFusions);
+  const raw = encodeRun(session, 'battle');
+  let saved = decodeRun(raw);
+  for (let interruption = 0; interruption < 3; interruption++) {
+    assert.equal(saved.phase, 'battle');
+    const resumed = saved.session;
+    assert.equal(resumed.round, session.round);
+    assert.equal(resumed.gold, session.gold);
+    assert.equal(resumed.opponentSeed, session.opponentSeed);
+    assert.deepEqual(resumed.offers, session.offers);
+    assert.equal(resumed.board.items[0].oathBattles, 1);
+    assert.equal(resumed.beginBattle(), true);
+    assert.deepEqual(resumed.pendingFusions, pendingFusions);
+    const enemy = createOpponent(resumed.round, resumed.opponentSeed).board;
+    const combat = new Combat(resumed.board, enemy);
+    assert.equal(combat.elapsedMs, 0);
+    for (const fighter of Object.values(combat.fighters)) assert.equal(fighter.health, fighter.maxHealth);
+    combat.advance(5000);
+    saved = decodeRun(encodeRun(resumed, 'battle'));
+  }
+  const resumed = saved.session;
+  resumed.beginBattle();
+  assert.equal(resumed.finishBattle('victory').fusions, 1);
+  assert.equal(resumed.finishBattle('victory'), null);
+  assert.equal(decodeRun(encodeRun(resumed)).phase, 'shop');
 });
 
 test('rejeita dados corrompidos, versões diferentes e posições inválidas', () => {

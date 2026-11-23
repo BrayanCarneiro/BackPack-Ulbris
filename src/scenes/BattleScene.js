@@ -17,6 +17,9 @@ import { openItemInfo } from '../utils/openItemInfo.js';
 import { formatCompactNumber as number } from '../utils/formatNumber.js';
 import { cloneData } from '../utils/cloneData.js';
 
+// Keep manual return available for future use; battles currently advance automatically.
+const manualBattleReturnEnabled = false;
+
 export default class BattleScene extends AssetScene {
   constructor() {
     super('BattleScene', (data, registry) => [...getClassItemAssets(data, registry), ...battleAssets]);
@@ -37,6 +40,9 @@ export default class BattleScene extends AssetScene {
       return;
     }
     session.beginBattle();
+    if (!saveRun(session, 'battle')) {
+      this.registry.set('saveWarning', 'Não foi possível salvar a batalha. Verifique o armazenamento do navegador.');
+    }
     // The result may commit fusions while the arena is still showing the fight.
     this.board = cloneData(session.board);
     this.battleRound = session.round;
@@ -175,7 +181,7 @@ export default class BattleScene extends AssetScene {
     }).setOrigin(0.5);
     this.returnButton = new TextButton(this, center, 1110, 'Voltar às compras', () => {
       this.returnToShop();
-    }, { height: 76 });
+    }, { height: 76 }).setVisible(manualBattleReturnEnabled);
     new MenuBackButton(this);
     this.refreshCombat();
   }
@@ -292,7 +298,7 @@ export default class BattleScene extends AssetScene {
 
   refreshCombat() {
     const { fighters, result, elapsedMs } = this.combat;
-    if (result) this.returnButton.setInteractive({ useHandCursor: true }).setAlpha(1);
+    if (manualBattleReturnEnabled && result) this.returnButton.setInteractive({ useHandCursor: true }).setAlpha(1);
     else this.returnButton.disableInteractive().setAlpha(0.4);
     const finalBattle = Boolean(this.session.runResult) || (!this.battleReport && (
       (!this.session.endless && this.session.wins + (result === 'victory' ? 1 : 0) >= runRules.targetWins)

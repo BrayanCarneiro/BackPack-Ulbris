@@ -14,7 +14,8 @@ Fechar a página, ocultar a aba ou sair da loja força a gravação pendente.
 Estados idênticos não são regravados. Não há consulta ou gravação por frame.
 Durante um arraste, o modelo mantém a posição anterior: só a posição confirmada
 ao soltar a peça é persistida. O resultado processado da batalha é salvo antes
-da transição de tela. Fechar durante o combate retoma a preparação anterior.
+da transição de tela. Entrar na arena salva a fase de batalha; continuar
+reinicia a mesma rodada diretamente na arena, com vida e atributos restaurados.
 
 A décima vitória salva a escolha entre terminar e infinito. Continuar no infinito
 salva a nova rodada sem conceder renda novamente na retomada. Encerrar uma
