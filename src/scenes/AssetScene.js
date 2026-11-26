@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import TextButton from '../components/TextButton.js';
 import { theme } from '../config/theme.js';
+import { filterQualityAssets } from '../config/quality.js';
 
 // Startup loads all artwork. Scenes reuse the global textures; the same guard
 // also handles missing textures and PNG fallback without a progress screen.
@@ -16,8 +17,8 @@ export default class AssetScene extends Phaser.Scene {
     this.assetStatus = null;
     this.assetRetry = null;
     this.assetResume = null;
-    this.loadingAssets = typeof this.requiredAssets === 'function'
-      ? this.requiredAssets(this.sys.settings.data ?? {}, this.registry) : this.requiredAssets;
+    this.loadingAssets = filterQualityAssets(typeof this.requiredAssets === 'function'
+      ? this.requiredAssets(this.sys.settings.data ?? {}, this.registry) : this.requiredAssets);
     this.load.setPath('assets/');
     const missing = this.missingAssets();
     if (missing.length) {
@@ -49,6 +50,7 @@ export default class AssetScene extends Phaser.Scene {
   }
 
   create(data) {
+    this.cameras.main.setBackgroundColor(theme.background);
     const missing = this.missingAssets();
     if (missing.length) {
       if (!this.pngAttempted) {

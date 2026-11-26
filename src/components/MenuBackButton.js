@@ -21,7 +21,7 @@ export default class MenuBackButton extends TextButton {
     }
     const hint = scene.add.text(x, y + 30, 'Voltar pro menu', {
       fontFamily: theme.fontFamily, color: theme.text, fontSize: '14px',
-      backgroundColor: '#101e24', padding: { x: 4, y: 8 },
+      backgroundColor: theme.background, padding: { x: 4, y: 8 },
       align: 'center', wordWrap: { width: 64 },
     }).setOrigin(0.5, 0).setDepth(31).setVisible(false);
     this.on('pointerover', () => hint.setVisible(true));

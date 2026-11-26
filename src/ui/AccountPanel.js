@@ -1,4 +1,8 @@
 import { account } from '../services/account.js';
+import createSettingsPanel from './SettingsPanel.js';
+import { theme, subscribeTheme } from '../config/theme.js';
+import { isLowQuality, subscribeQuality } from '../config/quality.js';
+import addBrandLogo from '../components/BrandLogo.js';
 import './account.css';
 
 let panel;
@@ -22,6 +26,7 @@ function createPanel() {
   document.body.append(root, dialog);
   let source = null, inputWasEnabled = true, busy = false, mode = 'login', lastUsername = '';
   const badge = root.querySelector('button');
+  const settings = createSettingsPanel(root, () => source);
 
   function updateBadge() {
     const { user } = account.state;
@@ -174,9 +179,51 @@ function createPanel() {
   return {
     show(scene) {
       source = scene; root.hidden = false; updateBadge();
+      scene.cameras.main.setBackgroundColor(theme.background);
+      const refreshQuality = () => {
+        if (scene.logo) {
+          const { x, y } = scene.logo;
+          scene.logo.destroy();
+          scene.logo = addBrandLogo(scene, x, y, { width: 1060, height: 597 });
+        }
+        // A normal-mode logo request may finish after a quick switch to low.
+        if (isLowQuality() && scene.textures.exists('ulbris-logo')) scene.textures.remove('ulbris-logo');
+        const redraw = objects => {
+          for (const object of objects) {
+            if (object.list) redraw(object.list);
+            if (typeof object.redraw === 'function') object.redraw();
+          }
+        };
+        redraw(scene.children.list);
+        if (!isLowQuality() && !scene.textures.exists('ulbris-logo') && !scene.load.isLoading()) {
+          scene.load.image('ulbris-logo', 'assets/brand/ulbris-logo.webp');
+          scene.load.once('filecomplete-image-ulbris-logo', refreshQuality);
+          scene.load.start();
+        }
+      };
+      const unsubscribeQuality = subscribeQuality(refreshQuality);
+      const unsubscribeTheme = subscribeTheme(previous => {
+        scene.cameras.main.setBackgroundColor(theme.background);
+        const refresh = objects => {
+          for (const object of objects) {
+            if (object.type === 'Text') {
+              for (const key of ['text', 'muted', 'heading', 'goldText', 'warning', 'success', 'danger']) {
+                if (object.style.color === previous[key]) { object.setColor(theme[key]); break; }
+              }
+            }
+            if (object.list) refresh(object.list);
+            if (typeof object.redraw === 'function') object.redraw();
+          }
+        };
+        refresh(scene.children.list);
+      });
       const hide = () => {
+        unsubscribeTheme();
+        unsubscribeQuality();
+        scene.load.off('filecomplete-image-ulbris-logo', refreshQuality);
         if (source !== scene) return;
         root.hidden = true;
+        settings.close();
         if (dialog.open) { restoreInput(); dialog.close(); }
         source = null;
         scene.events.off('shutdown', hide);
@@ -185,7 +232,7 @@ function createPanel() {
       scene.events.once('shutdown', hide);
       scene.events.once('destroy', hide);
     },
-    destroy() { unsubscribe(); if (dialog.open) dialog.close(); root.remove(); dialog.remove(); panel = null; },
+    destroy() { unsubscribe(); settings.destroy(); if (dialog.open) dialog.close(); root.remove(); dialog.remove(); panel = null; },
   };
 }
 

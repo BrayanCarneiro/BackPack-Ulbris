@@ -1,6 +1,6 @@
 # Ulbris Backpack Battles
 
-Versão **0.7.16** — Botão de próxima luta adicionado a pedido dos jogadores; voltar às compras disponível após cada batalha.
+Versão **0.8.0** — Configurações de gráfico: temas escuro e claro, qualidade Baixa ou Normal e velocidade de batalha até 5x.
 
 Cadastro por usuário e senha, perfil com Arthur, jornadas vinculadas à conta no
 banco local, proteção ao trocar contas, ajustes nos botões e continuidade do
@@ -9,8 +9,20 @@ a versão de visitante.
 
 Jogo 2D em JavaScript, Phaser 3 e Vite, em formato vertical.
 Etapa atual: jornada contra bots, economia, organização e batalha automática.
-A paleta original foi mantida. Há rodadas de compras/batalha e oito receitas de
+Há temas escuro e claro. Há rodadas de compras/batalha e oito receitas de
 fusão, com salvamento automático local da jornada.
+
+Em **Configurações → Gráficos**, escolha a aparência e a qualidade **Baixa | Normal**.
+As preferências ficam salvas no navegador e não alteram a jornada.
+Na qualidade baixa, os itens viram blocos coloridos, os personagens são desenhos
+simples sem animações e os botões perdem gradientes e detalhes. O jogo renderiza
+até 30 FPS e atualiza o HUD da batalha até 10 vezes por segundo, mantendo a mesma
+simulação, os efeitos dos itens e as velocidades 1x, 2x, 3x e 5x.
+As texturas detalhadas são liberadas ao ativar Baixa no menu; com a preferência
+salva, a próxima abertura dispensa o download das artes. Normal restaura artes e
+animações ao abrir as telas do jogo. O teste `node scripts/smoke-quality.mjs`
+(também com `--webgl`) compara os downloads e as texturas e verifica os fluxos
+no PC e no celular, incluindo fusões, resultado e próxima luta.
 
 O ciclo é preparação/compra → batalha automática de mochila contra
 mochila → próximo inimigo, até encerrar a jornada.

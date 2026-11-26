@@ -5,6 +5,8 @@ import { drawFootprint } from '../utils/drawFootprint.js';
 import { getItemRarity } from '../data/itemRarities.js';
 import { addItemArt } from '../utils/itemArt.js';
 import { drawBag } from '../utils/bagAppearance.js';
+import { isLowQuality } from '../config/quality.js';
+import { itemBlockColor, itemBlockAlpha } from '../utils/itemBlocks.js';
 
 // A read-only view: the player's purchased pieces keep their exact arrangement.
 export default class BattleBackpack {
@@ -26,7 +28,7 @@ export default class BattleBackpack {
     const graphics = scene.add.graphics();
     for (let row = 0; row < board.rows; row += 1) {
       for (let column = 0; column < board.columns; column += 1) {
-        graphics.fillStyle(0x101e24);
+        graphics.fillStyle(theme.surfaceInset);
         graphics.fillRoundedRect(left + column * cell + 1, gridTop + row * cell + 1, cell - 2, cell - 2, 2);
       }
     }
@@ -39,7 +41,7 @@ export default class BattleBackpack {
     this.itemViews = items.map((item, index) => {
       const ix = left + item.x * cell, iy = gridTop + item.y * cell;
       const itemWidth = item.width * cell - 4, itemHeight = item.height * cell - 4;
-      const hasCooldown = Boolean(getCombatItem(item).cooldown);
+      const hasCooldown = !isLowQuality() && Boolean(getCombatItem(item).cooldown);
       const rarity = getItemRarity(item);
       const shapeGraphic = (color, alpha = 1) => {
         const graphics = scene.add.graphics().fillStyle(color, alpha);
@@ -47,15 +49,15 @@ export default class BattleBackpack {
         return graphics;
       };
       const background = item.cells ? shapeGraphic(rarity.color, theme.rarityFillAlpha)
-        : scene.add.rectangle(0, 0, itemWidth, itemHeight, rarity.color, theme.rarityFillAlpha);
+        : scene.add.rectangle(0, 0, itemWidth, itemHeight, itemBlockColor(item, rarity.color), itemBlockAlpha(theme.rarityFillAlpha));
       const colorFill = item.cells && hasCooldown ? scene.add.graphics()
         : hasCooldown ? scene.add.rectangle(0, itemHeight / 2, itemWidth, itemHeight, rarity.color)
         .setOrigin(0.5, 1).setScale(1, 0) : null;
       colorFill?.setAlpha(theme.rarityCooldownAlpha);
-      const extraFlash = (item.cells ? shapeGraphic(theme.extraAttack)
+      const extraFlash = isLowQuality() ? null : (item.cells ? shapeGraphic(theme.extraAttack)
         : scene.add.rectangle(0, 0, itemWidth, itemHeight, theme.extraAttack)).setAlpha(0);
       const label = scene.add.text(0, 0, String(index + 1), {
-        fontFamily: theme.fontFamily, fontSize: gridSize > 160 ? '23px' : '14px', fontStyle: 'bold', color: theme.text,
+        fontFamily: theme.fontFamily, fontSize: gridSize > 160 ? '23px' : '14px', fontStyle: 'bold', color: isLowQuality() ? '#25312e' : theme.text,
       }).setOrigin(0.5);
       if (item.cells) {
         const middle = getFootprintCells(item).find(slot => slot.x === Math.floor((item.width - 1) / 2)
@@ -64,7 +66,7 @@ export default class BattleBackpack {
           (middle.y + 0.5 - item.height / 2) * cell);
       }
       const object = scene.add.container(ix + item.width * cell / 2, iy + item.height * cell / 2,
-        [background, ...(colorFill ? [colorFill] : []), extraFlash, label]);
+        [background, ...(colorFill ? [colorFill] : []), ...(extraFlash ? [extraFlash] : []), label]);
       const art = addItemArt(scene, item, 0, 0, itemWidth - 2, itemHeight - 2);
       if (art) {
         object.addAt(art, object.list.indexOf(label));
@@ -90,7 +92,7 @@ export default class BattleBackpack {
           if (object.pressedPointer === pointer.id) onInspect(item);
         });
       }
-      object.once('destroy', () => scene.tweens.killTweensOf([object, extraFlash]));
+      object.once('destroy', () => scene.tweens.killTweensOf([object, extraFlash].filter(Boolean)));
       return { item, object, background, colorFill, extraFlash, label, art, cell, rarityColor: rarity.color };
     });
     scene.add.text(x + width / 2, gridTop + gridSize + 31, `${bags.length} mochila(s) · ${items.length} item(ns)`, {
@@ -118,7 +120,7 @@ export default class BattleBackpack {
     this.itemViews.forEach(view => {
       const { item, background, colorFill, label, cell, weapon, potion } = view;
       const imbued = Boolean(weapon?.lightEvery && (weapon.attackCount + 1) % weapon.lightEvery === 0);
-      if (view.imbued !== imbued) {
+      if (view.extraFlash && view.imbued !== imbued) {
         view.imbued = imbued;
         if (view.art) imbued ? view.art.setTint(0xffd45e) : view.art.clearTint();
         view.extraFlash.setFillStyle?.(imbued ? 0xffd45e : theme.extraAttack);
@@ -150,6 +152,7 @@ export default class BattleBackpack {
   }
 
   activate(itemId, { extra = false } = {}) {
+    if (isLowQuality()) return;
     const view = this.itemViews.find(({ item }) => item.id === itemId);
     if (!view) return;
     const { object, extraFlash } = view;

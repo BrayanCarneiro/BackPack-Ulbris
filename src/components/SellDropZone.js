@@ -1,4 +1,5 @@
 import { theme } from '../config/theme.js';
+import { isLowQuality } from '../config/quality.js';
 import { sellPrice } from '../data/economy.js';
 import { packingLayout } from '../config/packingLayout.js';
 
@@ -30,7 +31,7 @@ export default class SellDropZone {
     this.graphics.clear();
     this.lid.clear();
     if (this.bounds.compact) {
-      this.graphics.fillStyle(0x20383c).fillRoundedRect(0, 0, this.bounds.width, this.bounds.height, 10)
+      this.graphics.fillStyle(theme.surfaceRaised).fillRoundedRect(0, 0, this.bounds.width, this.bounds.height, 10)
         .lineStyle(1, color, hovered ? 0.85 : 0.25).strokeRoundedRect(0, 0, this.bounds.width, this.bounds.height, 10)
         .lineStyle(2, color).strokeRoundedRect(18, 19, 18, 22, 3);
       this.lid.lineStyle(2, color).lineBetween(0, 0, 26, 0).strokeRoundedRect(8, -5, 10, 5, 2);
@@ -42,7 +43,8 @@ export default class SellDropZone {
     if (hovered !== this.hovered) {
       this.hovered = hovered;
       this.scene.tweens.killTweensOf(this.lid);
-      this.scene.tweens.add({ targets: this.lid, rotation: hovered ? -0.45 : 0,
+      if (isLowQuality()) this.lid.setRotation(hovered ? -0.45 : 0).setY(this.lidY);
+      else this.scene.tweens.add({ targets: this.lid, rotation: hovered ? -0.45 : 0,
         y: this.lidY - (hovered ? this.bounds.compact ? 4 : 10 : 0), duration: 140, ease: 'Sine.easeOut' });
     }
     this.label.setText(piece ? `${sellPrice(piece)} ouro` : 'Vender');

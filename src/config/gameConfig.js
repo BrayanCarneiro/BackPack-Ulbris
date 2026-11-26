@@ -14,6 +14,7 @@ import LobbyScene from '../scenes/LobbyScene.js';
 import CharacterSelectScene from '../scenes/CharacterSelectScene.js';
 import ItemCatalogScene from '../scenes/ItemCatalogScene.js';
 import { theme } from './theme.js';
+import { isLowQuality, getQualityProfile } from './quality.js';
 
 const reduceEffects = (navigator.deviceMemory > 0 && navigator.deviceMemory <= 4)
   || (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4)
@@ -24,9 +25,9 @@ export const gameConfig = {
   parent: 'game',
   backgroundColor: theme.background,
   input: { activePointers: 2 },
-  fps: { target: 60, limit: 60 },
+  fps: { target: 60, limit: getQualityProfile().fps },
   disablePreFX: true,
-  disablePostFX: reduceEffects,
+  disablePostFX: reduceEffects || isLowQuality(),
   plugins: { default: ['Clock', 'DataManagerPlugin', 'InputPlugin', 'Loader', 'TweenManager'] },
   scale: {
     mode: Phaser.Scale.FIT,

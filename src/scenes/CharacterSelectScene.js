@@ -5,6 +5,8 @@ import { loadRun, refreshRunSave, getRunStatus } from '../systems/RunSave.js';
 import { openModal } from '../utils/openModal.js';
 import TextButton from '../components/TextButton.js';
 import { theme } from '../config/theme.js';
+import { isLowQuality } from '../config/quality.js';
+import addSimpleKnight from '../components/SimpleKnight.js';
 
 const gold = 0xcbb88d;
 const serif = 'Georgia, "Times New Roman", serif';
@@ -14,8 +16,10 @@ export default class CharacterSelectScene extends AssetScene {
 
   createReady() {
     this.detailsOpen = false;
-    const arthur = this.textures.get('arthur-portrait');
-    if (!arthur.has('body')) arthur.add('body', 0, 284, 43, 699, 1175);
+    if (!isLowQuality()) {
+      const arthur = this.textures.get('arthur-portrait');
+      if (!arthur.has('body')) arthur.add('body', 0, 284, 43, 699, 1175);
+    }
     this.selectedIndex = Math.max(0, characters.findIndex(character => character.id === this.registry.get('selectedCharacter')));
     this.redraw = () => this.renderSelection();
     this.scale.on('resize', this.redraw);
@@ -38,19 +42,22 @@ export default class CharacterSelectScene extends AssetScene {
       this.children.removeAll(true);
       const character = characters[this.selectedIndex];
       const center = wide && this.detailsOpen ? width * 0.28 : width / 2;
-      const bg = this.add.image(width / 2, height / 2, character.background);
-      // Contain the wide scenery on phones; extend its dark sky above/below.
-      this.cameras.main.setBackgroundColor('#101f24');
-      const bgScale = wide ? Math.max(width / bg.width, height / bg.height) : Math.max(width / bg.width, 760 / bg.height);
-      bg.setScale(bgScale);
-      if (!wide) {
-        const top = height / 2 - bg.displayHeight / 2;
-        const bottom = height / 2 + bg.displayHeight / 2;
-        const fade = this.add.graphics();
-        for (let row = 0; row < 80; row++) {
-          fade.fillStyle(0x101f24, 1 - row / 80);
-          fade.fillRect(0, top + row, width, 1);
-          fade.fillRect(0, bottom - row - 1, width, 1);
+      if (isLowQuality()) this.cameras.main.setBackgroundColor(theme.background);
+      else {
+        const bg = this.add.image(width / 2, height / 2, character.background);
+        // Contain the wide scenery on phones; extend its dark sky above/below.
+        this.cameras.main.setBackgroundColor('#101f24');
+        const bgScale = wide ? Math.max(width / bg.width, height / bg.height) : Math.max(width / bg.width, 760 / bg.height);
+        bg.setScale(bgScale);
+        if (!wide) {
+          const top = height / 2 - bg.displayHeight / 2;
+          const bottom = height / 2 + bg.displayHeight / 2;
+          const fade = this.add.graphics();
+          for (let row = 0; row < 80; row++) {
+            fade.fillStyle(0x101f24, 1 - row / 80);
+            fade.fillRect(0, top + row, width, 1);
+            fade.fillRect(0, bottom - row - 1, width, 1);
+          }
         }
       }
       const titleY = wide ? 85 : this.detailsOpen ? 90 : 145;
@@ -58,7 +65,7 @@ export default class CharacterSelectScene extends AssetScene {
       const frameBottom = wide ? 636 : this.detailsOpen ? 540 : 870;
       const half = wide ? 115 : this.detailsOpen ? 90 : 154;
       const title = this.add.text(width / 2, titleY, 'SELECIONE SEU PERSONAGEM', {
-        fontFamily: serif, fontSize: wide ? '44px' : '32px', color: '#d9cfb9', align: 'center',
+        fontFamily: serif, fontSize: wide ? '44px' : '32px', color: isLowQuality() ? theme.text : '#d9cfb9', align: 'center',
       }).setOrigin(0.5);
       if (title.width > width - 48) title.setScale((width - 48) / title.width);
       const lines = this.add.graphics();
@@ -80,8 +87,11 @@ export default class CharacterSelectScene extends AssetScene {
       lines.fillPoints(points, true);
       lines.lineStyle(5, gold, 0.9);
       lines.strokePoints(points, true);
-      const portrait = this.add.image(center, frameBottom - 8, character.portrait, character.portraitFrame).setOrigin(0.5, 1);
-      portrait.setScale(Math.min((half * 2 - 28) / portrait.width, (frameBottom - frameTop - 30) / portrait.height));
+      if (isLowQuality()) addSimpleKnight(this, center, frameBottom - 8, { height: frameBottom - frameTop - 30 });
+      else {
+        const portrait = this.add.image(center, frameBottom - 8, character.portrait, character.portraitFrame).setOrigin(0.5, 1);
+        portrait.setScale(Math.min((half * 2 - 28) / portrait.width, (frameBottom - frameTop - 30) / portrait.height));
+      }
       const plaqueY = frameBottom + 23;
       this.add.rectangle(center, plaqueY, half * 2 + 4, 48, 0x132126, 0.95).setStrokeStyle(3, gold, 0.9);
       this.add.text(center, plaqueY, character.className.toUpperCase(), {
@@ -116,25 +126,25 @@ export default class CharacterSelectScene extends AssetScene {
     const panel = this.add.graphics();
     const x = left + 30;
     const textWidth = panelWidth - 60;
-    const text = (y, value, size, color = '#c2cbca', family = 'Arial') => this.add.text(x, y, value, {
+    const text = (y, value, size, color = theme.muted, family = 'Arial') => this.add.text(x, y, value, {
       fontFamily: family, fontSize: `${size}px`, color, wordWrap: { width: textWidth }, lineSpacing: 6,
     });
     let y = top + 25;
-    const name = text(y, `${character.name} — ${character.className}`, 30, '#eadbb9', serif);
+    const name = text(y, `${character.name} — ${character.className}`, 30, theme.heading, serif);
     y += name.height + 16;
     const description = text(y, character.description, 21);
     y += description.height + 22;
-    text(y, 'PASSIVA DO CAVALEIRO', 14, '#ab9b77');
+    text(y, 'PASSIVA DO CAVALEIRO', 14, theme.goldText);
     y += 25;
-    const passiveName = text(y, character.passive.name, 28, '#e7cc8f', serif);
+    const passiveName = text(y, character.passive.name, 28, theme.goldText, serif);
     y += passiveName.height + 12;
-    const effect = text(y, character.passive.description, 23, '#f4efdf');
+    const effect = text(y, character.passive.description, 23, theme.text);
     y += effect.height + 14;
     const detail = text(y, character.passive.detail, 18);
     // Keep confirmation below the copy even on the narrowest desktop layout.
     const buttonY = wide ? Math.max(top + panelHeight - 48, detail.y + detail.height + 45) : 1120;
     const actualHeight = wide ? buttonY + 48 - top : Math.max(panelHeight, detail.y + detail.height + 24 - top);
-    panel.fillStyle(0x101f24, 0.96).fillRoundedRect(left, top, panelWidth, actualHeight, 16)
+    panel.fillStyle(theme.surface, 0.96).fillRoundedRect(left, top, panelWidth, actualHeight, 16)
       .lineStyle(1, gold, 0.45).strokeRoundedRect(left, top, panelWidth, actualHeight, 16);
     this.startButton = this.button(left + panelWidth / 2, buttonY, Math.min(360, panelWidth - 48), 62,
       'INICIAR JORNADA', async () => {

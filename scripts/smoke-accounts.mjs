@@ -96,7 +96,7 @@ try {
     assert.fail(message ?? expression);
   };
   const click = async selector => {
-    const point=await evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()`);
+    const point=await evaluate(`(()=>{const element=document.querySelector(${JSON.stringify(selector)});element.scrollIntoView({block:'nearest'});const r=element.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()`);
     await send('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1});
     await send('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1});
   };
@@ -130,6 +130,49 @@ try {
   await shot('register-desktop');
   await click('.account-form [type="submit"]');
   await waitFor(`document.querySelector('.account-badge strong').textContent===${JSON.stringify(username)}&&!document.querySelector('dialog[open]')`,'Registration succeeds');
+  for (const [width,height] of [[1440,900],[320,568],[390,844],[844,390]]) {
+    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<900});
+    const bounds=await evaluate(`(()=>{
+      const profile=document.querySelector('.account-badge').getBoundingClientRect();
+      const settings=document.querySelector('.settings-button').getBoundingClientRect();
+      return {gap:settings.left-profile.right,right:settings.right,width:settings.width,height:settings.height,
+        aligned:Math.abs((settings.top+settings.height/2)-(profile.top+profile.height/2))<1};
+    })()`);
+    assert.ok(bounds.gap>=8&&bounds.gap<=12&&bounds.right<=width&&bounds.aligned,'Settings sits beside the profile without overflow');
+    assert.ok(bounds.width>=44&&bounds.height>=44,'Settings has a comfortable touch target');
+    if(width<900) {
+      const point=await evaluate(`(()=>{const r=document.querySelector('.settings-button').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,id:1};})()`);
+      await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+      await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    } else await click('.settings-button');
+    await waitFor('Boolean(document.querySelector(".settings-dialog[open]"))');
+    assert.equal(await evaluate('smokeGame.scene.getScene("MenuScene").input.enabled'),false,'Settings blocks game input');
+    assert.equal(await evaluate('document.querySelector(".settings-tabs [aria-selected=true]").textContent'),'Som','Settings opens on sound');
+    for (const category of ['graphics','gameplay','sound']) {
+      await click('#settings-tab-'+category);
+      assert.equal(await evaluate(`document.querySelector('.settings-content:not([hidden])').id`),'settings-panel-'+category,'Selected category displays its panel');
+      assert.equal(await evaluate(`document.querySelectorAll('.settings-tabs [aria-selected=true]').length`),1,'Only one tab is selected');
+    }
+    await evaluate(`document.querySelector('#settings-tab-sound').focus()`);
+    await send('Input.dispatchKeyEvent',{type:'keyDown',key:'ArrowRight',code:'ArrowRight',windowsVirtualKeyCode:39});
+    await send('Input.dispatchKeyEvent',{type:'keyUp',key:'ArrowRight',code:'ArrowRight',windowsVirtualKeyCode:39});
+    assert.equal(await evaluate('document.activeElement.id'),'settings-tab-graphics','Arrow key changes tabs');
+    await click('[name="color-theme"][value="dark"]');
+    assert.equal(await evaluate('document.documentElement.dataset.theme'),'dark');
+    await click('[name="color-theme"][value="light"]');
+    assert.equal(await evaluate('document.documentElement.dataset.theme'),'light');
+    assert.equal(await evaluate('localStorage.getItem("ulbris-color-theme")'),'light','Theme preference is saved');
+    assert.equal(await evaluate('getComputedStyle(document.querySelector(".settings-dialog")).backgroundColor'),'rgb(226, 213, 187)','Dialog uses the sand palette');
+    assert.equal(await evaluate('smokeGame.scene.getScene("MenuScene").children.list.find(o=>o.type==="Text").style.color'),'#536766','Canvas text updates immediately');
+    await shot('settings-'+width);
+    if(width===1440) {
+      await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+      await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+    } else await click('.settings-dialog .account-primary');
+    await waitFor('!document.querySelector("dialog[open]")');
+    assert.equal(await evaluate('smokeGame.scene.getScene("MenuScene").input.enabled'),true,'Closing settings restores input');
+  }
+  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   await evaluate(`(async()=>{
     const {loadRun,saveRun}=await import('/src/systems/RunSave.js');
     const {default:Session}=await import('/src/systems/ShoppingSession.js');
@@ -151,6 +194,7 @@ try {
     window.smokeGame=(await import(document.querySelector('script[src*="/src/main.js"]').src)).default;
     return smokeGame.scene.isActive('MenuScene')&&document.querySelector('.account-badge strong')?.textContent===${JSON.stringify(username)};})()`,'Session survives a page reload');
   assert.equal(await evaluate(`(async()=>{const {loadRun}=await import('/src/systems/RunSave.js');return loadRun().session.gold;})()`),4);
+  assert.equal(await evaluate('document.documentElement.dataset.theme'),'light','Theme survives reload');
   assert.equal(await evaluate('document.cookie.includes("ulbris_session")'),false,'Session cookie is HttpOnly');
   assert.equal(await evaluate(`Object.values(localStorage).some(value=>value.includes(${JSON.stringify(password)}))`),false,'No password in browser storage');
   await evaluate(`(async()=>{const {loadRun}=await import('/src/systems/RunSave.js');window.ownedSessionBeforeLogout=loadRun().session;})()`);
@@ -268,6 +312,30 @@ try {
   await waitFor('Boolean(smokeGame.scene.getScene("MenuScene").continueJourneyButton?.active)');
   assert.equal(await evaluate(`(async()=>{const {loadRun}=await import('/src/systems/RunSave.js');return loadRun().session.gold;})()`),2,
     'Only logging back into the original account restores its full progress');
+  for (const [width,height] of [[1440,900],[390,844]]) {
+    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<900});
+    await evaluate(`(async()=>{
+      const {setThemeMode}=await import('/src/config/theme.js');setThemeMode('light');
+      const {default:Session}=await import('/src/systems/ShoppingSession.js');
+      window.themeSession=new Session({classId:'arthur'});
+      themeSession.buy('sword');themeSession.board.move('item','sword',0,0);
+      for(const scene of smokeGame.scene.getScenes(true)) smokeGame.scene.stop(scene.scene.key);
+      smokeGame.scene.start('ShopScene',{session:themeSession});
+    })()`);
+    await waitFor('smokeGame.scene.isActive("ShopScene")&&smokeGame.scene.getScene("ShopScene").assetsReady');
+    assert.equal(await evaluate('smokeGame.scene.getScene("ShopScene").goldText.style.color'),'#72551f','Shop uses readable light theme text');
+    await shot('light-shop-'+width);
+    await evaluate(`(async()=>{
+      const {openItemInfo}=await import('/src/utils/openItemInfo.js');
+      openItemInfo(smokeGame.scene.getScene('ShopScene'),themeSession.board.items[0]);
+    })()`);
+    await waitFor('smokeGame.scene.isActive("ItemInfoScene")&&Boolean(smokeGame.scene.getScene("ItemInfoScene").nameText)');
+    await shot('light-item-'+width);
+    await evaluate(`smokeGame.scene.getScene('ItemInfoScene').close()`);
+    await evaluate(`void smokeGame.scene.getScene('ShopScene').scene.start('BattleScene',{session:themeSession})`);
+    await waitFor('smokeGame.scene.isActive("BattleScene")&&Boolean(smokeGame.scene.getScene("BattleScene").combat)');
+    await shot('light-battle-'+width);
+  }
   assert.deepEqual(errors,[],'No browser runtime errors');
   console.log(JSON.stringify({result:'passed',screenshots:output,profilePosition:position}));
 } finally {socket?.close();browser.kill();await app.close();}

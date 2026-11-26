@@ -16,6 +16,9 @@ import { saveRun, clearRun, bindRunSession } from '../systems/RunSave.js';
 import { openItemInfo } from '../utils/openItemInfo.js';
 import { formatCompactNumber as number } from '../utils/formatNumber.js';
 import { cloneData } from '../utils/cloneData.js';
+import { isLowQuality, getQualityProfile } from '../config/quality.js';
+
+const battleSpeeds = [1, 2, 3, 5];
 
 export default class BattleScene extends AssetScene {
   constructor() {
@@ -25,7 +28,7 @@ export default class BattleScene extends AssetScene {
   createReady({ session }) {
     if (!bindRunSession(session)) { this.scene.start('LobbyScene'); return; }
     prepareBattleTextures(this);
-    for (const attack of Object.values(arthurAttacks)) {
+    for (const attack of isLowQuality() ? [] : Object.values(arthurAttacks)) {
       if (!this.anims.exists(attack.key)) this.anims.create({
         key: attack.key, frames: this.anims.generateFrameNumbers(attack.key, { start: 0, end: 7 }),
         frameRate: attack.frameRate, repeat: 0,
@@ -163,7 +166,7 @@ export default class BattleScene extends AssetScene {
     }).setOrigin(0.5);
     this.speedButton = new TextButton(this, center, 890, `${this.battleSpeed}x`, () => {
       this.update(); // Account for the old speed before switching.
-      this.battleSpeed = this.battleSpeed % 3 + 1;
+      this.battleSpeed = battleSpeeds[(battleSpeeds.indexOf(this.battleSpeed) + 1) % battleSpeeds.length];
       this.syncBattleSpeed();
     }, { width: 88, height: 44, fontSize: 22 });
     this.syncBattleSpeed();
@@ -258,7 +261,8 @@ export default class BattleScene extends AssetScene {
     if (this.combat.result) this.finalizeBattle();
     // Keep simulation and attack events exact; limit continuous HUD redraws to 30 Hz.
     const visualTime = this.combat.elapsedMs + this.combat.accumulator;
-    if (render && (events.length || visualTime - (this.lastVisualTime ?? -Infinity) >= this.battleSpeed * (1000 / 30))) {
+    if (render && (this.combat.result || (!isLowQuality() && events.length)
+      || visualTime - (this.lastVisualTime ?? -Infinity) >= this.battleSpeed * (1000 / getQualityProfile().battleHudFps))) {
       this.refreshCombat();
       this.lastVisualTime = visualTime;
       this.resultRendered = Boolean(this.combat.result);

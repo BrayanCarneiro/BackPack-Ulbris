@@ -1,3 +1,5 @@
+import { isLowQuality } from '../config/quality.js';
+
 export function getBagAppearance(piece) {
   if ((piece.catalogId ?? piece.id) === 'knight-bag') return { fill: 0xb6b2aa, border: 0x41464b };
   return (piece.catalogId ?? piece.id) === 'pouch'
@@ -10,6 +12,11 @@ export function drawBag(graphics, piece, x, y, cell) {
   const { fill, border } = getBagAppearance(piece);
   const width = piece.width * cell, height = piece.height * cell;
   const inset = Math.min(2, cell * 0.08);
+  if (isLowQuality()) {
+    graphics.fillStyle(fill).fillRect(x + inset, y + inset, width - inset * 2, height - inset * 2);
+    graphics.lineStyle(1, border).strokeRect(x + inset, y + inset, width - inset * 2, height - inset * 2);
+    return graphics;
+  }
   graphics.fillStyle(fill).fillRoundedRect(x + inset, y + inset,
     width - inset * 2, height - inset * 2, Math.min(3, cell / 5));
   graphics.lineStyle(1, border, 0.45);

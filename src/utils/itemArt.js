@@ -1,9 +1,11 @@
 import { itemAtlases } from '../data/itemAtlases.js';
+import { isLowQuality } from '../config/quality.js';
 
 const artByItem = new Map(itemAtlases.flatMap(atlas => Object.keys(atlas.atlas.frames)
   .map(frame => [frame, { key: atlas.key, frame }])));
 
 export function getItemArt(scene, piece) {
+  if (isLowQuality()) return null;
   const art = artByItem.get(piece.catalogId ?? piece.id);
   return art && scene.textures.exists(art.key) && scene.textures.get(art.key).has(art.frame) ? art : null;
 }

@@ -32,7 +32,7 @@ export default function addSavedJourney(scene, x, y) {
     ?? (saved.status === 'unavailable' ? saved.message : null);
   if (message) {
     scene.add.text(x, y + 78, message, { fontFamily: theme.fontFamily, fontSize: '18px',
-      color: '#e7b49a', align: 'center', wordWrap: { width: 620 } }).setOrigin(0.5);
+      color: theme.warning, align: 'center', wordWrap: { width: 620 } }).setOrigin(0.5);
   }
   if (saved.status !== 'ok') return false;
   const { session, phase } = saved;

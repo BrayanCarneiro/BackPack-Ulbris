@@ -3,7 +3,7 @@ import { itemAssets } from '../data/sceneAssets.js';
 import TextButton from '../components/TextButton.js';
 import RoundedButton from '../components/RoundedButton.js';
 import MenuBackButton from '../components/MenuBackButton.js';
-import { theme } from '../config/theme.js';
+import { theme, readableTextColor } from '../config/theme.js';
 import { itemCatalog, getItemDetails } from '../utils/itemDetails.js';
 import { openItemInfo } from '../utils/openItemInfo.js';
 import { drawFootprint } from '../utils/drawFootprint.js';
@@ -38,7 +38,7 @@ export default class ItemCatalogScene extends AssetScene {
     new MenuBackButton(this);
     const textStyle = { fontFamily: theme.fontFamily, color: theme.text, align: 'center' };
     this.add.text(360, 80, 'COLEÇÃO DE ITENS', {
-      ...textStyle, fontFamily: theme.displayFont, fontSize: '32px', color: '#e8d6ad',
+      ...textStyle, fontFamily: theme.displayFont, fontSize: '32px', color: theme.heading,
     }).setOrigin(0.5);
     addDivider(this, 360, 116, 280);
     const filtered = filterCatalog(itemCatalog, { type: this.typeFilter, rarity: this.rarityFilter,
@@ -78,10 +78,10 @@ export default class ItemCatalogScene extends AssetScene {
         x - item.width * cell / 2, y - 49 - item.height * cell / 2, cell);
       if (addItemArt(this, item, x, y - 43, 68, 58)) graphics.setVisible(false);
       this.add.text(x, y + 2, item.name, {
-        ...textStyle, fontSize: '20px', wordWrap: { width: 174 }, color: rarity.cssColor,
+        ...textStyle, fontSize: '20px', wordWrap: { width: 174 }, color: readableTextColor(rarity.cssColor),
       }).setOrigin(0.5);
       this.add.text(x, y + 53, `${itemClass.symbol} · ${rarity.name} · ${item.width}×${item.height}`, {
-        ...textStyle, fontSize: '14px', color: rarity.cssColor,
+        ...textStyle, fontSize: '14px', color: readableTextColor(rarity.cssColor),
       }).setOrigin(0.5);
       const zone = this.add.zone(x, y, 192, 154).setInteractive({ useHandCursor: true });
       this.itemZones.push(zone);

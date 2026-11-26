@@ -1,8 +1,11 @@
-import { theme } from '../config/theme.js';
+import { theme, subscribeTheme } from '../config/theme.js';
 
 export default function addMenuBackdrop(scene) {
-  return scene.add.rectangle(0, 0, scene.scale.width, scene.scale.height,
+  const background = scene.add.rectangle(0, 0, scene.scale.width, scene.scale.height,
     Number.parseInt(theme.background.slice(1), 16)).setOrigin(0);
+  const unsubscribe = subscribeTheme(() => background.setFillStyle(Number.parseInt(theme.background.slice(1), 16)));
+  background.once('destroy', unsubscribe);
+  return background;
 }
 
 export function addDivider(scene, x, y, width = 300) {

@@ -6,7 +6,7 @@ export default class ReservePanel {
   constructor(scene, onToggle, layout = defaultLayout) {
     this.layout = layout;
     this.expanded = false;
-    this.background = scene.add.rectangle(0, 0, 1, 1, 0x101e24)
+    this.background = scene.add.rectangle(0, 0, 1, 1, theme.surface)
       .setOrigin(0).setStrokeStyle(2, theme.accent, 0.35)
       .setDepth(5).setInteractive();
     this.title = scene.add.text(88, 0, 'RESERVA', {

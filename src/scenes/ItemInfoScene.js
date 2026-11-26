@@ -1,7 +1,7 @@
 import AssetScene from './AssetScene.js';
 import { getClassItemAssets } from '../data/sceneAssets.js';
 import TextButton from '../components/TextButton.js';
-import { theme } from '../config/theme.js';
+import { theme, readableTextColor } from '../config/theme.js';
 import { getItemDetails, itemCatalog } from '../utils/itemDetails.js';
 import { getShopPresentation } from '../data/shopPresentation.js';
 import { drawFootprint } from '../utils/drawFootprint.js';
@@ -38,7 +38,7 @@ export default class ItemInfoScene extends AssetScene {
     });
   }
 
-  surface(x, y, width, height, { color = 0x101e24, border = theme.accent, alpha = 0.18 } = {}) {
+  surface(x, y, width, height, { color = theme.surfaceInset, border = theme.accent, alpha = 0.18 } = {}) {
     return this.add.graphics().fillStyle(color).fillRoundedRect(x, y, width, height, 12)
       .lineStyle(1, border, alpha).strokeRoundedRect(x, y, width, height, 12);
   }
@@ -66,11 +66,11 @@ export default class ItemInfoScene extends AssetScene {
     const { category, color } = getShopPresentation(piece);
     this.text(this.left + 28, 120, 'FICHA DO ITEM', 14, { color: theme.muted, letterSpacing: 2 });
     this.button(center + 280, 129, '×', () => this.close(), { width: 40, height: 38 });
-    this.surface(this.left + 28, 178, 108, 108, { color: 0x20383c, border: color, alpha: 0.25 });
+    this.surface(this.left + 28, 178, 108, 108, { color: theme.surfaceRaised, border: color, alpha: 0.25 });
     this.drawFootprint(this.left + 82, 232, piece, 25);
-    this.text(this.left + 160, 172, category, 14, { color: `#${color.toString(16).padStart(6, '0')}`, letterSpacing: 1.5 });
+    this.text(this.left + 160, 172, category, 14, { color: readableTextColor(`#${color.toString(16).padStart(6, '0')}`), letterSpacing: 1.5 });
     this.rarityText = this.text(this.left + 608, 172, rarity.name.toUpperCase(), 14,
-      { color: rarity.cssColor, fontStyle: 'bold', letterSpacing: 1 }).setOrigin(1, 0);
+      { color: readableTextColor(rarity.cssColor), fontStyle: 'bold', letterSpacing: 1 }).setOrigin(1, 0);
     this.nameText = this.text(this.left + 160, 198, this.details.name, 29, {
       fontStyle: 'bold', wordWrap: { width: 445 }, lineSpacing: 0,
     });
@@ -80,9 +80,9 @@ export default class ItemInfoScene extends AssetScene {
     if (this.board?.classId === 'arthur' && getCombatItem(piece).damage) {
       const equipped = this.board.items.find(entry => entry.id === this.item.id);
       const bonus = equipped ? getArthurBonus(equipped, this.board) : 0;
-      this.surface(this.left + 28, 299, 584, 36, { color: 0x20302e, border: theme.accent, alpha: 0.25 });
+      this.surface(this.left + 28, 299, 584, 36, { color: theme.surfaceRaised, border: theme.accent, alpha: 0.25 });
       this.passiveText = this.text(center, 317, `Aço e Honra: +${Math.round(bonus * 100)}% de dano · máximo +15%`, 18,
-        { color: '#e7cc8f', fontStyle: 'bold', align: 'center', wordWrap: { width: 552 } }).setOrigin(0.5);
+        { color: theme.goldText, fontStyle: 'bold', align: 'center', wordWrap: { width: 552 } }).setOrigin(0.5);
     }
     const tabsY = this.passiveText ? 365 : 340;
     this.detailsButton = this.button(center - 150, tabsY, 'Atributos e efeitos', () => {
@@ -133,7 +133,7 @@ export default class ItemInfoScene extends AssetScene {
       const sub = note ? this.text(this.left + 44, main.y + main.height + (compact ? 4 : 5), note, compact ? 14 : 16, { color: theme.muted, wordWrap: { width: 552 } }) : null;
       const bottom = sub ? sub.y + sub.height : main.y + main.height;
       const height = bottom - y + 12;
-      background.fillStyle(0x101e24, 0.65).fillRoundedRect(this.left + 28, y, 584, height, 10);
+      background.fillStyle(theme.surfaceInset, 0.65).fillRoundedRect(this.left + 28, y, 584, height, 10);
       this.effectTexts.push(heading, main, ...(sub ? [sub] : []));
       y += height + 8;
     }
@@ -145,7 +145,7 @@ export default class ItemInfoScene extends AssetScene {
     const rarity = getItemRarity(item);
     this.surface(x - width / 2, 449, width, 208, { border: rarity.color, alpha: id === this.details.id ? 0.8 : 0.4 });
     this.text(x, 463, role, 12, { color: theme.muted }).setOrigin(0.5, 0);
-    this.text(x, 482, rarity.name, 11, { color: rarity.cssColor }).setOrigin(0.5, 0);
+    this.text(x, 482, rarity.name, 11, { color: readableTextColor(rarity.cssColor) }).setOrigin(0.5, 0);
     this.drawFootprint(x, 528, item, 20);
     this.text(x, 582, item.name, width < 130 ? 16 : 18, { align: 'center', wordWrap: { width: width - 16 } }).setOrigin(0.5, 0);
     const zone = this.add.zone(x, 553, width, 208).setInteractive({ useHandCursor: true });
@@ -188,7 +188,7 @@ export default class ItemInfoScene extends AssetScene {
         this.surface(x - cardWidth / 2, 449, cardWidth, 208, { border: theme.accent, alpha: 0.5 });
         this.text(x, 471, 'JURAMENTO', 13, { color: theme.muted }).setOrigin(0.5, 0);
         this.oathCounterText = this.text(x, 521, `${oathProgress(oathSword)}/${recipe.requiredOathBattles}`, 32,
-          { color: oathProgress(oathSword) >= recipe.requiredOathBattles ? '#91bf9b' : '#e7cc8f', fontStyle: 'bold' }).setOrigin(0.5);
+          { color: oathProgress(oathSword) >= recipe.requiredOathBattles ? theme.success : theme.goldText, fontStyle: 'bold' }).setOrigin(0.5);
         this.text(x, 561, 'batalhas\nequipada', 16, { align: 'center', color: theme.muted, lineSpacing: 6 }).setOrigin(0.5, 0);
       } else this.recipeCard(x, id, count > 1 ? `INGREDIENTE ×${count}` : 'INGREDIENTE', cardWidth,
         id === oathRules.sword ? oathSword : null);

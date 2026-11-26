@@ -1,0 +1,31 @@
+:root[data-theme=light] { color-scheme: light; background: #e8ddc8; }
+:root[data-theme=light] :is(.account-badge, .settings-button) {
+  background: #e2d5bbed; color: #304e49; border-color: #8a6a3266; box-shadow: 0 3px 12px #3d493318;
+}
+:root[data-theme=light] :is(.account-badge, .settings-button):hover { background: #d6c6aa; border-color: #8a6a32; }
+:root[data-theme=light] .account-avatar { background-color: #d9e1d4; border-color: #8a6a3277; }
+:root[data-theme=light] .account-dialog { background: #e2d5bb; color: #253b3c; border-color: #8a6a3277; box-shadow: 0 18px 80px #29383044; }
+:root[data-theme=light] .account-dialog::backdrop { background: #29383066; }
+:root[data-theme=light] :is(.account-badge-copy > span, .account-subtitle, .account-note, .account-form small, .account-facts dt, .settings-content) { color: #536766; }
+:root[data-theme=light] :is(.account-badge-chevron, .account-eyebrow) { color: #72551f; }
+:root[data-theme=light] .account-close { color: #304e49; border-color: #8a6a3266; }
+:root[data-theme=light] :is(.settings-tabs, .account-tabs) { background: #ccbea5; }
+:root[data-theme=light] :is(.settings-tabs button, .account-tabs button) { color: #536766; }
+:root[data-theme=light] :is(.settings-tabs button[aria-selected=true], .account-tabs button[aria-pressed=true]) {
+  background: #e8ddc8; color: #253b3c; border-color: #8a6a3277;
+}
+:root[data-theme=light] .account-primary {
+  background: linear-gradient(#42736b, #2e5651); color: #fff; border-color: #254a43;
+  box-shadow: inset 0 0 0 3px #ffffff16, 0 3px 0 #29383022;
+}
+:root[data-theme=light] .account-primary:hover { background: linear-gradient(#50867b, #355f58); }
+:root[data-theme=light] .account-secondary { background: #d8c9ae; color: #304e49; border-color: #8a6a3277; }
+:root[data-theme=light] .account-secondary:hover { background: #ccbea5; color: #213d37; }
+:root[data-theme=light] .account-form input { background: #e8ddc8; color: #253b3c; border-color: #7c8d7c; }
+:root[data-theme=light] .account-form input::placeholder { color: #61736d; }
+:root[data-theme=light] .account-form input:focus { border-color: #42736b; box-shadow: 0 0 0 2px #42736b22; }
+:root[data-theme=light] .account-status { color: #9b482d; }
+:root[data-theme=light] .account-facts div { border-color: #8a6a3233; }
+:root[data-theme=light] :is(.account-widget button, .account-dialog button, .settings-content):focus-visible {
+  outline-color: #355f58;
+}

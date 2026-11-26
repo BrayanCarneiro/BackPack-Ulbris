@@ -27,7 +27,7 @@ export default class WinningBackpackScene extends AssetScene {
     this.scale.setGameSize(720, 1280);
     this.board = cloneData(session.winningBoard ?? session.board);
     this.saving = false;
-    this.text(360, 57, 'ULBRIS · JORNADA CONQUISTADA', 19, '#e7d3a9');
+    this.text(360, 57, 'ULBRIS · JORNADA CONQUISTADA', 19, theme.goldText);
     this.text(360, 110, 'MOCHILA VENCEDORA', 36, theme.text, { fontStyle: 'bold' });
     this.text(360, 155, `${session.wins} vitórias · ${session.losses} derrotas · ${session.draws} empates · Rodada ${session.round}`, 20, theme.muted);
 
@@ -69,7 +69,7 @@ export default class WinningBackpackScene extends AssetScene {
     // Put this layer above the panel created just after it.
     graphics.setDepth(1);
     for (let y = 0; y < board.rows; y++) for (let x = 0; x < board.columns; x++) {
-      graphics.fillStyle(0x101e24).fillRoundedRect(left + x * cell + 1, top + y * cell + 1, cell - 2, cell - 2, 3);
+      graphics.fillStyle(theme.surfaceInset).fillRoundedRect(left + x * cell + 1, top + y * cell + 1, cell - 2, cell - 2, 3);
     }
     for (const bag of bags) {
       drawBag(graphics, bag, left + bag.x * cell, top + bag.y * cell, cell);

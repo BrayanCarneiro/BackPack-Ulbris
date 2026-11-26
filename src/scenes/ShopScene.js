@@ -44,7 +44,7 @@ export default class ShopScene extends AssetScene {
     const updateSaveStatus = value => {
       if (!value) return;
       this.saveError = value.message;
-      this.saveWarning?.setText(value.message).setColor(value.status === 'saved' ? '#91bf9b' : '#e7d3a9');
+      this.saveWarning?.setText(value.message).setColor(value.status === 'saved' ? theme.success : theme.goldText);
     };
     const unsubscribeSave = subscribeRunStatus(updateSaveStatus);
     updateSaveStatus(getRunStatus());
@@ -98,12 +98,12 @@ export default class ShopScene extends AssetScene {
     addMenuBackdrop(this);
     new MenuBackButton(this, { x: wide ? (width - 1560) / 2 + 40 : 30 });
     this.text(width / 2, 62, 'PREPARE SUA JORNADA', wide ? 32 : 28,
-      { fontFamily: theme.displayFont, color: '#e8d6ad', letterSpacing: 1 }).setOrigin(0.5);
-    this.goldText = this.text(width / 2, 112, '', 24, { color: '#e7d3a9' }).setOrigin(0.5);
+      { fontFamily: theme.displayFont, color: theme.heading, letterSpacing: 1 }).setOrigin(0.5);
+    this.goldText = this.text(width / 2, 112, '', 24, { color: theme.goldText }).setOrigin(0.5);
     this.text(width / 2, 153, `Rodada ${this.session.round} · ${runProgress(this.session)} · ${opponentName(this.session.round)}`, 17,
       { color: theme.muted }).setOrigin(0.5);
     this.saveWarning = this.text(width / 2, 22, this.saveError, 16,
-      { color: '#e7b49a', align: 'center', wordWrap: { width: 650 } }).setOrigin(0.5);
+      { color: theme.warning, align: 'center', wordWrap: { width: 650 } }).setOrigin(0.5);
     this.text(wide ? shopX - 302 : 58, wide ? 210 : 177, 'LOJA', wide ? 26 : 20,
       { color: theme.muted, letterSpacing: 2 }).setOrigin(0, 0.5);
     this.text(layout.board.x, layout.boardTitleY, 'MOCHILA', wide ? 26 : 22,
@@ -147,7 +147,7 @@ export default class ShopScene extends AssetScene {
       this.fusionStatus.setText(status?.text ?? (wide
         ? 'Toque para consultar · arraste para organizar'
         : 'Arraste para organizar · toque com outro dedo para girar'))
-        .setColor(status?.ready ? '#91bf9b' : theme.muted);
+        .setColor(status?.ready ? theme.success : theme.muted);
     }, { layout: layout.board, onChange: () => this.saver.schedule() });
     this.boardView = view;
     view.selected = view.views.find(entry => entry.piece.id === selectedId) ?? null;

@@ -1,4 +1,6 @@
 import { theme } from '../config/theme.js';
+import { isLowQuality } from '../config/quality.js';
+import { itemBlockColor, itemBlockAlpha } from '../utils/itemBlocks.js';
 import { packingLayout as defaultLayout } from '../config/packingLayout.js';
 import ReservePanel from './ReservePanel.js';
 import { rotateFootprint, getFootprintCells } from '../utils/rotation.js';
@@ -66,7 +68,7 @@ export default class PackingBoardView {
     const { x, y, cellSize } = this.layout;
     for (let row = 0; row < this.board.rows; row += 1) {
       for (let column = 0; column < this.board.columns; column += 1) {
-        this.grid.fillStyle(theme.surface);
+        this.grid.fillStyle(theme.gridSurface);
         this.grid.fillRoundedRect(x + column * cellSize + 2, y + row * cellSize + 2,
           cellSize - 4, cellSize - 4, 5);
       }
@@ -179,7 +181,7 @@ export default class PackingBoardView {
     const bag = view.kind === 'bag' ? getBagAppearance(shape) : null;
     view.rarityColor = rarity.color;
     view.background.setSize(width - 8 * this.pieceScale, height - 8 * this.pieceScale)
-      .setFillStyle(bag ? bag.fill : rarity.color, bag ? 1 : theme.rarityFillAlpha)
+      .setFillStyle(bag ? bag.fill : itemBlockColor(shape, rarity.color), bag ? 1 : itemBlockAlpha(theme.rarityFillAlpha))
       .setStrokeStyle((view === this.selected ? 3 : 2) * this.pieceScale,
         view === this.selected ? theme.accent : bag ? bag.border : rarity.color,
         view === this.selected || bag ? 1 : theme.rarityBorderAlpha);
@@ -209,7 +211,7 @@ export default class PackingBoardView {
       .setText(view.kind === 'bag' ? `${shape.width}×${shape.height}`
         : `${shape.label}\n${shape.width}×${shape.height}`);
     view.object.setSize(width, height);
-    if (bag) view.label.setColor('#30271f');
+    if (bag || isLowQuality()) view.label.setColor('#25312e');
     if (view.art) {
       fitItemArt(view.art, shape, width - 8 * this.pieceScale, height - 8 * this.pieceScale);
       // Equipped backpacks keep their usable grid visible; art appears in reserve and catalog.

@@ -1,6 +1,9 @@
+import { isLowQuality } from '../config/quality.js';
+
 // Build reusable render variants once, including a Canvas-compatible grayscale.
 // The original artwork stays intact; these are in-memory game textures.
 export function battleTextureTasks(scene, keys) {
+  if (isLowQuality()) return [];
   const definitions = [
     ['arthur-battle-body', [201, 342, 663, 983]],
     ['arthur-battle-sword', [166, 101, 392, 1961]],

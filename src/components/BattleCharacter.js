@@ -1,12 +1,15 @@
 import { theme } from '../config/theme.js';
 import { formatNumber as number, formatCompactNumber } from '../utils/formatNumber.js';
 import { arthurAttacks, arthurAttackDuration } from '../data/arthurAnimations.js';
+import { isLowQuality } from '../config/quality.js';
+import addSimpleKnight from './SimpleKnight.js';
 
 export default class BattleCharacter {
   constructor(scene, x, { player, fighter, wide = false }) {
     Object.assign(this, { scene, x, player, wide, attacking: false, shaking: false, ended: false });
     this.nextAttack = 0;
     this.attackPlaybackRate = 1;
+    this.lowDetail = isLowQuality();
     this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const color = player ? theme.valid : theme.invalid;
     const barWidth = wide ? 228 : 142;
@@ -25,6 +28,11 @@ export default class BattleCharacter {
     this.statusText = text(wide ? 552 : 559, '', wide ? 17 : 14, '#ff9c80');
     this.feedback = text(866, '', wide ? 21 : 16);
     this.cooldownText = text(wide ? 895 : 922, '', wide ? 18 : 15, theme.muted);
+    if (this.lowDetail) {
+      this.art = addSimpleKnight(scene, x, 832, { height: wide ? 278 : 208, enemy: !player });
+      this.refresh(fighter, 0);
+      return;
+    }
 
     const bodyHeight = wide ? 278 : 208;
     const bodyWidth = bodyHeight * 663 / 983;
@@ -81,11 +89,13 @@ export default class BattleCharacter {
       fighter.bleeds?.length ? `Sangramento: ${fighter.bleeds.length}` : '',
       fighter.stunnedUntil > time ? `Atordoado: ${number(fighter.stunnedUntil - time)}s` : '',
     ].filter(Boolean).join('\n'));
-    this.aura.setVisible(!result && fighter.health > 0 && Boolean(fighter.burns?.length));
-    this.burnTint.setVisible(this.aura.visible && !this.attacking);
-    if (this.aura.visible) this.attackSprite.setTint(0xffc6bd);
-    else this.attackSprite.clearTint();
-    this.aura.setAlpha(this.reducedMotion ? 1 : 0.8 + Math.sin(time * 5) * 0.2);
+    if (!this.lowDetail) {
+      this.aura.setVisible(!result && fighter.health > 0 && Boolean(fighter.burns?.length));
+      this.burnTint.setVisible(this.aura.visible && !this.attacking);
+      if (this.aura.visible) this.attackSprite.setTint(0xffc6bd);
+      else this.attackSprite.clearTint();
+      this.aura.setAlpha(this.reducedMotion ? 1 : 0.8 + Math.sin(time * 5) * 0.2);
+    }
     const weapon = fighter.weapons[0];
     const remaining = weapon ? Math.max(0, weapon.readyAt - time) : 0;
     const staminaCost = weapon?.freeStaminaAboveArmor != null && fighter.armor > weapon.freeStaminaAboveArmor ? 0 : weapon?.staminaCost;
@@ -96,6 +106,10 @@ export default class BattleCharacter {
   }
 
   attack(event) {
+    if (this.lowDetail) {
+      this.feedback.setText(!event.hit ? 'Errou' : event.critical ? 'Crítico!' : event.extra ? 'Ataque extra!' : 'Ataque');
+      return;
+    }
     if (this.attacking || this.ended) return;
     this.attacking = true;
     this.attackVariant = event.critical ? 'critical' : this.nextAttack === 0 ? 'normal' : 'quick';
@@ -120,6 +134,7 @@ export default class BattleCharacter {
   }
 
   syncAttackSpeed() {
+    if (this.lowDetail) return;
     this.attackSprite.anims.timeScale = (this.scene.battleSpeed ?? 1) * this.attackPlaybackRate;
   }
 
@@ -127,7 +142,7 @@ export default class BattleCharacter {
     this.feedback.setText(event.blocked > 0 ? `Bloqueou ${formatCompactNumber(event.blocked)}`
       : event.armorDamage > 0 ? `−${formatCompactNumber(event.armorDamage)} armadura`
         : event.healthDamage > 0 ? `−${formatCompactNumber(event.healthDamage)} vida` : this.feedback.text);
-    if (this.ended || this.shaking || this.reducedMotion || !(event.armorDamage > 0 || event.healthDamage > 0)) return;
+    if (this.lowDetail || this.ended || this.shaking || this.reducedMotion || !(event.armorDamage > 0 || event.healthDamage > 0)) return;
     this.shaking = true;
     // Damage never cancels the independently animated attack.
     this.scene.tweens.add({
@@ -138,6 +153,11 @@ export default class BattleCharacter {
 
   finish(outcome) {
     this.ended = outcome;
+    if (this.lowDetail) {
+      this.art.setAlpha(outcome === 'dead' ? 0.4 : 1);
+      this.feedback.setText(outcome === 'dead' ? 'Derrotado' : outcome === 'victory' ? 'Vitória!' : 'Empate');
+      return;
+    }
     this.attackSprite.stop().setVisible(false);
     this.body.setVisible(true);
     this.sword.setVisible(true);
