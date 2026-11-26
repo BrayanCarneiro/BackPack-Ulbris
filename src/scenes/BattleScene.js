@@ -17,9 +17,6 @@ import { openItemInfo } from '../utils/openItemInfo.js';
 import { formatCompactNumber as number } from '../utils/formatNumber.js';
 import { cloneData } from '../utils/cloneData.js';
 
-// Keep manual return available for future use; battles currently advance automatically.
-const manualBattleReturnEnabled = false;
-
 export default class BattleScene extends AssetScene {
   constructor() {
     super('BattleScene', (data, registry) => [...getClassItemAssets(data, registry), ...battleAssets]);
@@ -68,10 +65,8 @@ export default class BattleScene extends AssetScene {
         this.syncBattleSpeed();
       });
     }
-    this.returnScheduled = false;
     this.returnRequested = false;
     this.battleReport = null;
-    this.resultWaitMs = 0;
     this.resultRendered = false;
     this.lastMessage = 'As armas estão preparando o primeiro ataque.';
     this.relayout();
@@ -181,7 +176,10 @@ export default class BattleScene extends AssetScene {
     }).setOrigin(0.5);
     this.returnButton = new TextButton(this, center, 1110, 'Voltar às compras', () => {
       this.returnToShop();
-    }, { height: 76 }).setVisible(manualBattleReturnEnabled);
+    }, { height: 76 }).setVisible(false);
+    this.nextBattleButton = new TextButton(this, center, 1200, 'Próxima luta', () => {
+      this.startNextBattle();
+    }, { height: 76 }).setVisible(false);
     new MenuBackButton(this);
     this.refreshCombat();
   }
@@ -205,8 +203,6 @@ export default class BattleScene extends AssetScene {
         this.refreshCombat();
         this.resultRendered = true;
       }
-      this.resultWaitMs += this.battleClock.tick(1);
-      if (this.resultWaitMs >= 2600) this.returnToShop();
       return;
     }
     if (this.tweens.timeScale !== this.battleSpeed) this.syncBattleSpeed();
@@ -259,18 +255,13 @@ export default class BattleScene extends AssetScene {
       }
     }
     if (messages.length) this.lastMessage = messages.slice(-3).join('\n');
+    if (this.combat.result) this.finalizeBattle();
     // Keep simulation and attack events exact; limit continuous HUD redraws to 30 Hz.
     const visualTime = this.combat.elapsedMs + this.combat.accumulator;
     if (render && (events.length || visualTime - (this.lastVisualTime ?? -Infinity) >= this.battleSpeed * (1000 / 30))) {
       this.refreshCombat();
       this.lastVisualTime = visualTime;
       this.resultRendered = Boolean(this.combat.result);
-    }
-    if (this.combat.result && !this.returnScheduled) {
-      this.returnScheduled = true;
-      this.resultWaitMs = this.combat.accumulator / this.battleSpeed;
-      this.finalizeBattle();
-      if (this.resultWaitMs >= 2600) this.returnToShop();
     }
   }
 
@@ -279,6 +270,8 @@ export default class BattleScene extends AssetScene {
     const report = this.session.finishBattle(this.combat.result);
     if (!report) return;
     this.battleReport = report;
+    clearInterval(this.backgroundTimer);
+    this.backgroundTimer = null;
     const saved = this.session.runResult === 'defeat' ? clearRun(this.session)
       : saveRun(this.session, this.session.runResult === 'victory' ? 'victory' : 'shop');
     if (!saved) this.registry.set('saveWarning', 'Não foi possível salvar o último resultado. Verifique o armazenamento do navegador.');
@@ -296,14 +289,27 @@ export default class BattleScene extends AssetScene {
       : this.session.runResult ? 'RunEndScene' : 'ShopScene', { session: this.session, report });
   }
 
+  startNextBattle() {
+    if (!this.combat.result || this.returnRequested) return;
+    if (!this.finalizeBattle() || this.session.runResult) return;
+    const error = this.session.getCompletionError();
+    if (error) {
+      this.lastMessage = error;
+      this.messageText.setText(error);
+      return;
+    }
+    this.returnRequested = true;
+    this.scene.restart({ session: this.session });
+  }
+
   refreshCombat() {
     const { fighters, result, elapsedMs } = this.combat;
-    if (manualBattleReturnEnabled && result) this.returnButton.setInteractive({ useHandCursor: true }).setAlpha(1);
-    else this.returnButton.disableInteractive().setAlpha(0.4);
+    this.returnButton.setVisible(Boolean(result)).setEnabled(Boolean(result));
     const finalBattle = Boolean(this.session.runResult) || (!this.battleReport && (
       (!this.session.endless && this.session.wins + (result === 'victory' ? 1 : 0) >= runRules.targetWins)
       || (result && result !== 'victory' && this.session.lives === 1)));
     this.returnButton.setLabel(finalBattle ? 'Ver resultado da jornada' : 'Voltar às compras');
+    this.nextBattleButton.setVisible(Boolean(result) && !finalBattle).setEnabled(Boolean(result) && !finalBattle);
     const seconds = Math.floor(elapsedMs / 1000);
     this.fatigueText.setText(seconds >= combatRules.fatigueStartsAt
       ? 'Fadiga: dano crescente direto à vida a cada segundo.'

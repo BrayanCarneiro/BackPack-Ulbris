@@ -182,13 +182,16 @@ try {
   await new Promise(resolve=>setTimeout(resolve,3100));
   await send('Page.bringToFront');
   await evaluate('smokeWait()');
-  assert.equal(await evaluate('smokeGame.scene.isActive("ShopScene")'),true,'Return to shop after background combat');
+  assert.equal(await evaluate('smokeGame.scene.isActive("BattleScene")'),true,'Result waits for a choice after background combat');
+  assert.equal(await evaluate('battle.returnButton.visible && battle.returnButton.enabled && battle.nextBattleButton.visible && battle.nextBattleButton.enabled'),true,'Both result choices are available');
   const after=await evaluate(`({round:session.round,wins:session.wins,losses:session.losses,draws:session.draws,
     pending:session.pendingFusions,timer:battle.backgroundTimer})`);
   assert.equal(after.round,2);
   assert.equal(after.wins+after.losses+after.draws,1,'Only one result is applied');
   assert.equal(after.timer,null,'Background timer is cleaned up');
   console.log(JSON.stringify({finished,after}));
+  await tap('battle.returnButton');
+  assert.equal(await evaluate('smokeGame.scene.isActive("ShopScene")'),true,'Return button opens the shop');
   for(let attempt=0;attempt<3;attempt++) {
     await evaluate(`(async()=>{
       const {default:ShoppingSession}=await import('/src/systems/ShoppingSession.js');
@@ -217,6 +220,52 @@ try {
     smokeAssert(b.board.items[0].catalogId==='sword'&&b.board.items.length===2,'arena preserves the formation that fought');
     await smokeStart('LobbyScene');
   })()`);
+  for (const [width,height] of [[1440,900],[390,844],[844,390]]) {
+    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<900});
+    await evaluate(`(async()=>{
+      const {default:ShoppingSession}=await import('/src/systems/ShoppingSession.js');
+      window.session=new ShoppingSession({classId:'arthur'});
+      session.buy('sword');session.buy('refined-iron');
+      session.board.move('item','sword',0,0);session.board.move('item','refined-iron',1,1);
+      window.battle=await smokeStart('BattleScene',{session});
+      smokeAssert(!battle.returnButton.visible&&!battle.nextBattleButton.visible,'choices hidden during battle');
+      battle.startNextBattle();
+      smokeAssert(session.round===1&&battle.battleRound===1,'cannot skip an unfinished battle');
+      battle.combat.result='victory';battle.update();
+      smokeAdvanceBattle(battle,180000);
+      smokeAssert(battle.sys.isActive()&&session.round===2&&session.wins===1,'result waits without applying twice');
+      smokeAssert(battle.nextBattleButton.y>battle.returnButton.y,'next fight is below shopping');
+      window.resultGold=session.gold;
+    })()`);
+    await tap('battle.nextBattleButton',width<900);
+    await evaluate(`(()=>{
+      window.battle=smokeGame.scene.getScene('BattleScene');
+      smokeAssert(battle.sys.isActive()&&battle.battleRound===2&&!battle.combat.result,'next round starts directly');
+      smokeAssert(!smokeGame.scene.isActive('ShopScene'),'shop is skipped');
+      smokeAssert(session.gold===resultGold&&session.wins===1,'no duplicate income or result');
+      smokeAssert(battle.board.items.length===1&&battle.board.items[0].catalogId==='iron-sword','next fight uses the fused board');
+      battle.combat.result='defeat';battle.update();
+      smokeAssert(session.lives===4&&battle.nextBattleButton.visible,'nonterminal defeat allows another fight');
+    })()`);
+    await tap('battle.returnButton',width<900);
+    assert.equal(await evaluate('smokeGame.scene.isActive("ShopScene")'),true,'Shopping choice works after consecutive fights');
+    for (const result of ['victory','defeat']) {
+      await evaluate(`(async()=>{
+        const {default:ShoppingSession}=await import('/src/systems/ShoppingSession.js');
+        window.session=new ShoppingSession({classId:'arthur'});
+        session.buy('sword');session.board.move('item','sword',0,0);
+        session.wins=9;session.lives=1;
+        window.battle=await smokeStart('BattleScene',{session});
+        battle.combat.result='${result}';battle.update();
+        smokeAssert(battle.returnButton.label.text==='Ver resultado da jornada','terminal result label');
+        smokeAssert(!battle.nextBattleButton.visible&&!battle.nextBattleButton.enabled,'terminal fight cannot advance');
+        battle.startNextBattle();
+        smokeAssert(battle.sys.isActive()&&session.runResult==='${result}','terminal result waits for a choice');
+      })()`);
+      await tap('battle.returnButton',width<900);
+      assert.equal(await evaluate(`smokeGame.scene.isActive('${result==='victory'?'VictoryChoiceScene':'RunEndScene'}')`),true,'Terminal choice reaches the correct result scene');
+    }
+  }
   assert.deepEqual(errors,[],'Browser runtime errors');
   console.log('Battle background checks passed.');
 } finally {socket?.close();browser.kill();}

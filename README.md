@@ -1,6 +1,6 @@
 # Ulbris Backpack Battles
 
-Versão **0.7.15** — Continuar jornada melhorada, voltar às compras removido por enquanto.
+Versão **0.7.16** — Botão de próxima luta adicionado a pedido dos jogadores; voltar às compras disponível após cada batalha.
 
 Cadastro por usuário e senha, perfil com Arthur, jornadas vinculadas à conta no
 banco local, proteção ao trocar contas, ajustes nos botões e continuidade do

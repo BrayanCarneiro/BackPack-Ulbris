@@ -160,7 +160,7 @@ try {
       const battle=smokeGame.scene.getScene('BattleScene');
       smokeAdvanceBattle(battle,5000);
       smokeAssert(battle.combat.elapsedMs>=5000,'battle advanced before reload');
-      smokeAssert(!battle.returnButton.visible&&!battle.returnButton.input.enabled,'manual return remains disabled');
+      smokeAssert(!battle.returnButton.visible&&!battle.returnButton.input.enabled&&!battle.nextBattleButton.visible,'result choices remain hidden during combat');
       return battle.session.gold;
     })()`);
     await send('Page.reload');
@@ -201,7 +201,7 @@ try {
       smokeAssert(battle.session.gold===${savedBattleGold},'menu restart does not grant income');
       battle.battleClock={tick:()=>180000};battle.update();await smokeWait();
       const {loadRun}=await import('/src/systems/RunSave.js');
-      smokeAssert(smokeGame.scene.isActive('ShopScene')&&loadRun().phase==='shop','completed battle saves shop');
+      smokeAssert(smokeGame.scene.isActive('BattleScene')&&battle.returnButton.visible&&loadRun().phase==='shop','completed battle waits for choice and saves shop');
       smokeAssert(loadRun().session.round===2,'completed battle advances round once');
     })()`);
     await evaluate(`(async()=>{await smokeStart('CharacterSelectScene');})()`);
