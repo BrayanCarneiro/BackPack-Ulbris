@@ -27,6 +27,13 @@ function restorePlacement(session, snapshot) {
       assert.equal(actual.height, piece.height);
     }
   }
+  for (const piece of snapshot.items.filter(piece => piece.fusionTargetId)) {
+    const actual = session.board.items.find(item => item.id === piece.id);
+    for (let attempt = 0; actual.fusionTargetId !== piece.fusionTargetId && attempt < snapshot.items.length; attempt++) {
+      assert.equal(session.board.move('item', actual.id, actual.x, actual.y), null);
+    }
+    assert.equal(actual.fusionTargetId, piece.fusionTargetId, 'Fusion target can be selected through the same drop action as the player');
+  }
 }
 
 test('32 históricos rivais são reproduzíveis com ofertas, custos, renda e fusões reais', () => {
@@ -44,6 +51,9 @@ test('32 históricos rivais são reproduzíveis com ofertas, custos, renda e fus
             assert.equal(session.offers[action.slot].id, action.buy);
             assert.equal(session.buy(action.buy, action.slot), null);
             assert.equal(before - session.gold, action.price);
+          } else if (action.sell) {
+            assert.equal(session.sell(action.kind, action.sell), null);
+            assert.equal(session.gold - before, action.price);
           } else {
             assert.equal(session.reroll(), null);
             assert.equal(before - session.gold, 1);

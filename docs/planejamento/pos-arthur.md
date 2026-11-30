@@ -10,8 +10,8 @@ Steam e Electron ficam fora do foco desta fase.
 
 **Atualização em 30/11/2026:** histórico de jornadas concluídas implementado no
 SQLite local, com resultado, datas, formação final e fila de reenvio por conta.
-A aba Histórico consulta dados reais. Resumo, estatísticas e conquistas ainda
-são demonstrativos. Consulte [o estado do perfil](perfil.md).
+Resumo, Estatísticas e Histórico consultam dados reais. Conquistas ainda
+são demonstrativas. Consulte [o estado do perfil](perfil.md).
 
 ## Objetivo combinado
 
@@ -41,7 +41,8 @@ Não há recuperação de senha nesta entrega.
 **Já implementado:** jornada ativa no banco local, incluindo loja, inventário,
 reserva, posições, rotações, Juramento, ofertas fixadas e modo infinito.
 Histórico e formação final passaram a ser registrados para novas conclusões de
-jornada. Estatísticas agregadas e conquistas reais ainda são próximos passos.
+jornada. Estatísticas agregadas já usam todo o histórico da conta; conquistas
+reais ainda são um próximo passo.
 
 - Salvar e continuar uma jornada na própria conta.
 - Guardar rodada, vidas, ouro, classe, inventário, reserva, posições e rotações.

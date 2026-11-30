@@ -146,6 +146,8 @@ export function createAccounts({ databasePath, now = Date.now, scryptCost = 1310
             const offset = Number(new URL(req.url, 'http://local').searchParams.get('offset') ?? 0);
             if (!Number.isSafeInteger(offset) || offset < 0 || offset > 1000000) throw new AccountError(400, 'Página de histórico inválida.');
             reply(res, 200, history.list(journeyOwner.id, offset));
+          } else if (path === '/api/history/stats') {
+            reply(res, 200, history.stats(journeyOwner.id));
           } else {
             const id = path.slice('/api/history/'.length);
             if (!/^[a-zA-Z0-9-]{1,100}$/.test(id)) throw new AccountError(404, 'Jornada não encontrada.');

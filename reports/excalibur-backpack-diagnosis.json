@@ -1,0 +1,239 @@
+{
+  "bagAssumption": "Neutral 8x8 coverage; optionally initial knight bag at columns 1–4, rows 1–4.",
+  "positions": [
+    [
+      "excalibur",
+      3,
+      1
+    ],
+    [
+      "iron-shield",
+      1,
+      2
+    ],
+    [
+      "haste-stone",
+      5,
+      4
+    ],
+    [
+      "potion",
+      6,
+      3
+    ],
+    [
+      "oath-ring",
+      2,
+      1
+    ],
+    [
+      "whetstone",
+      5,
+      3
+    ],
+    [
+      "potion",
+      6,
+      4
+    ],
+    [
+      "vampiric-chestplate",
+      1,
+      5
+    ],
+    [
+      "armored-crystal",
+      1,
+      6
+    ],
+    [
+      "vital-crystal",
+      1,
+      7
+    ],
+    [
+      "vital-crystal",
+      1,
+      8
+    ],
+    [
+      "vigor-potion",
+      2,
+      8
+    ],
+    [
+      "whetstone",
+      2,
+      4
+    ],
+    [
+      "vital-crystal",
+      1,
+      4
+    ],
+    [
+      "white-crystal",
+      4,
+      6
+    ],
+    [
+      "red-crystal",
+      4,
+      7
+    ],
+    [
+      "blue-crystal",
+      4,
+      8
+    ],
+    [
+      "black-crystal",
+      3,
+      8
+    ]
+  ],
+  "attributes": [
+    {
+      "knightBag": false,
+      "health": 46,
+      "armor": 23,
+      "stamina": 4.4,
+      "damage": 22.66,
+      "accuracy": 1,
+      "cooldown": 2.25,
+      "staminaCost": 3,
+      "arthurBonus": 0.1,
+      "redCrystalTargets": [
+        "vampiric-chestplate"
+      ]
+    },
+    {
+      "knightBag": true,
+      "health": 46,
+      "armor": 23.9,
+      "stamina": 4.4,
+      "damage": 22.66,
+      "accuracy": 1,
+      "cooldown": 2.25,
+      "staminaCost": 3,
+      "arthurBonus": 0.1,
+      "redCrystalTargets": [
+        "vampiric-chestplate"
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "round": 10,
+      "difficulty": 3,
+      "groups": 6,
+      "knightBag": false,
+      "battles": 240,
+      "wins": 240,
+      "losses": 0,
+      "draws": 0,
+      "averageSeconds": 16.46,
+      "averageRemainingHealth": 40.9,
+      "minimumRemainingHealth": 21.912,
+      "finishedBelow25Percent": 0
+    },
+    {
+      "round": 10,
+      "difficulty": 3,
+      "groups": 6,
+      "knightBag": true,
+      "battles": 240,
+      "wins": 240,
+      "losses": 0,
+      "draws": 0,
+      "averageSeconds": 16.46,
+      "averageRemainingHealth": 41.32,
+      "minimumRemainingHealth": 21.624,
+      "finishedBelow25Percent": 0
+    },
+    {
+      "round": 20,
+      "difficulty": 5,
+      "groups": 6,
+      "knightBag": false,
+      "battles": 240,
+      "wins": 158,
+      "losses": 82,
+      "draws": 0,
+      "averageSeconds": 34.44,
+      "averageRemainingHealth": 15.83,
+      "minimumRemainingHealth": 0,
+      "finishedBelow25Percent": 90
+    },
+    {
+      "round": 20,
+      "difficulty": 5,
+      "groups": 6,
+      "knightBag": true,
+      "battles": 240,
+      "wins": 158,
+      "losses": 82,
+      "draws": 0,
+      "averageSeconds": 34.38,
+      "averageRemainingHealth": 16.09,
+      "minimumRemainingHealth": 0,
+      "finishedBelow25Percent": 88
+    },
+    {
+      "round": 30,
+      "difficulty": 6,
+      "groups": 4,
+      "knightBag": false,
+      "battles": 160,
+      "wins": 106,
+      "losses": 54,
+      "draws": 0,
+      "averageSeconds": 36.99,
+      "averageRemainingHealth": 18.21,
+      "minimumRemainingHealth": 0,
+      "finishedBelow25Percent": 64
+    },
+    {
+      "round": 30,
+      "difficulty": 6,
+      "groups": 4,
+      "knightBag": true,
+      "battles": 160,
+      "wins": 106,
+      "losses": 54,
+      "draws": 0,
+      "averageSeconds": 36.73,
+      "averageRemainingHealth": 18.46,
+      "minimumRemainingHealth": 0,
+      "finishedBelow25Percent": 64
+    },
+    {
+      "round": 60,
+      "difficulty": 9,
+      "groups": 4,
+      "knightBag": false,
+      "battles": 160,
+      "wins": 156,
+      "losses": 4,
+      "draws": 0,
+      "averageSeconds": 40.29,
+      "averageRemainingHealth": 27.55,
+      "minimumRemainingHealth": 0,
+      "finishedBelow25Percent": 8
+    },
+    {
+      "round": 60,
+      "difficulty": 9,
+      "groups": 4,
+      "knightBag": true,
+      "battles": 160,
+      "wins": 158,
+      "losses": 2,
+      "draws": 0,
+      "averageSeconds": 40.82,
+      "averageRemainingHealth": 28.04,
+      "minimumRemainingHealth": 0,
+      "finishedBelow25Percent": 7
+    }
+  ]
+}

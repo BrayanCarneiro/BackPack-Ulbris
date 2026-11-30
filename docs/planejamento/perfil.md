@@ -1,6 +1,6 @@
 # Perfil do aventureiro
 
-Interface implementada em 30/11/2026, agora com **Histórico real para contas**.
+Interface implementada em 30/11/2026, agora com **Resumo, Estatísticas e Histórico reais para contas**.
 A proposta considera o ciclo
 atual do Ulbris: jornadas, Arthur, organização de equipamentos, fusões e infinito.
 
@@ -25,11 +25,15 @@ vertical em telas pequenas e acompanha os temas escuro/claro e a qualidade baixa
   explicitamente ilustrativa. O retrato continua sendo o Arthur existente.
 - Exemplos de carreira estão em `src/data/profilePreview.js`, separados do serviço
   de autenticação e dos saves. Não são persistidos nem concedem recompensas.
-- Estatísticas são derivadas das jornadas de exemplo. A primeira jornada da lista
-  conquistou a meta e depois foi encerrada no infinito com cinco derrotas.
-- O aviso acima das abas informa que Resumo, Estatísticas e Conquistas continuam
-  simulados. A aba Histórico consulta a API quando uma conta está conectada,
-  incluindo estados vazio, carregando, erro e nova tentativa.
+- Para contas, Resumo e Estatísticas são calculados sobre todas as jornadas
+  concluídas no banco, incluindo páginas ainda não abertas do Histórico. Empates
+  entram no total de batalhas e no denominador da taxa de vitória. A meta de dez
+  vitórias conta como conquistada mesmo se a jornada terminar em derrota no infinito.
+- A última aventura usa a data de conclusão, independentemente da ordem de envio.
+  Recordes mostram vitórias e rodadas por jornada; classes são agrupadas nos totais.
+- Visitantes continuam com dados demonstrativos. Conquistas ainda são exemplos
+  para todos. Resumo, Estatísticas e Histórico reais têm estados vazio, carregando,
+  erro e nova tentativa, sem substituir falhas por exemplos.
 - A formação real aparece em grade 8×8, com legenda numerada, nomes, posições,
   rotações, mochilas equipadas e reserva. É consulta, sem reabrir partidas.
 - Os detalhes também mostram maior dano causado em um golpe e total de dano
@@ -57,6 +61,11 @@ vertical em telas pequenas e acompanha os temas escuro/claro e a qualidade baixa
 - `GET /api/history?offset=0` lista 20 resumos por página, com `nextOffset`.
   `GET /api/history/:id` retorna os detalhes. `POST /api/history` recebe o save
   terminal versionado em `{ raw }`, validando dono, fase, contadores e formação.
+- `GET /api/history/stats` exige a mesma sessão e dono e agrega os resumos de
+  todas as jornadas da conta, sem carregar as mochilas. Retorna totais, recordes,
+  jornadas no infinito, uso por classe e o resumo da última conclusão. A consulta
+  tenta reenviar resultados pendentes antes de carregar os totais e avisa se ainda
+  há registros aguardando envio. Uma conta nova recebe zeros e nenhuma última aventura.
 - Histórico e jornadas ativas usam o mesmo SQLite local. A tabela nova é aditiva;
   contas e saves existentes não são apagados. Depois de confirmar o envio, limpar
   o navegador não remove o histórico do banco. Antes disso, apagar os dados do
@@ -70,7 +79,7 @@ vertical em telas pequenas e acompanha os temas escuro/claro e a qualidade baixa
 
 ## Próximas entregas para concluir o perfil real
 
-1. Calcular Resumo e Estatísticas a partir de todo o histórico real.
+1. Concluído: calcular Resumo e Estatísticas a partir de todo o histórico real.
 2. Registrar eventos de batalha/fusão necessários às conquistas, mesmo se o item for vendido.
 3. Calcular conquistas e progresso no servidor; definir catálogo definitivo e recompensas.
 4. Permitir editar apresentação, título e avatar com persistência e validação.

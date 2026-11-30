@@ -3,6 +3,7 @@ import { getCombatItem } from '../data/combatItems.js';
 import { getStarTargets } from '../utils/itemStars.js';
 import { rotateFootprint, getFootprintCells } from '../utils/rotation.js';
 import { roundIncome } from '../data/economy.js';
+import { shopRivalStrategically } from './RivalStrategy.js';
 
 const support = item => {
   const stats = getCombatItem(item);
@@ -109,6 +110,10 @@ export function shopAutomatically(session, settings = {}) {
   const options = { skill: 'expert', profile: 'balanced', rival: false, ...settings };
   const { skill, rival } = options;
   const stars = options.stars ?? skill !== 'beginner';
+  if (rival && session.round >= 8 && stars) {
+    return shopRivalStrategically(session, { strategy: options.strategy,
+      maxRerolls: Math.max(4, options.maxRerolls ?? 4) });
+  }
 
   if (!rival && skill === 'intermediate') session.board = arrangeItems(session.board) ?? session.board;
   const actions = [];

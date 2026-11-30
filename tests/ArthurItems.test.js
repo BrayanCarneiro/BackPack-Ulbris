@@ -145,7 +145,8 @@ test('Excalibur ilumina cada quinto ataque, concede cinco de armadura e reinicia
   const events = combat.advance(25000);
   const attacks = events.filter(event => event.type === 'attack');
   assert.equal(attacks.length, 10);
-  assert.deepEqual(attacks.filter(event => event.imbued).map(event => event.damage), [25, 25]);
+  assert.deepEqual(attacks.slice(0, 4).map(event => event.damage), [18, 18, 18, 18]);
+  assert.deepEqual(attacks.filter(event => event.imbued).map(event => event.damage), [23, 23]);
   assert.deepEqual(events.filter(event => event.excalibur).map(event => event.amount), [5, 5]);
   assert.equal(fighter.armor, 10);
 });

@@ -33,6 +33,8 @@ test('histórico exige sessão, dono correto e origem permitida', async t => {
   assert.equal((await api.call('/api/history')).status, 401);
   assert.equal((await api.call('/api/history', { raw: completedRaw(user.id) })).status, 401);
   assert.equal((await api.call('/api/history', undefined, user, { 'X-Run-Owner': 'another-account' })).status, 409);
+  assert.equal((await api.call('/api/history/stats')).status, 401);
+  assert.equal((await api.call('/api/history/stats', undefined, user, { 'X-Run-Owner': 'another-account' })).status, 409);
   assert.equal((await api.call('/api/history', { raw: completedRaw(user.id) }, user, { Origin: 'https://other.example' })).status, 403);
 });
 
@@ -106,4 +108,42 @@ test('histórico tem paginação sem duplicações e persiste ao reiniciar o ser
   const second = await app(t, { databasePath, now: () => 123456789 });
   t.after(() => rm(directory, { recursive: true, force: true }));
   assert.equal((await second.call('/api/history', undefined, user)).data.journeys.length, 20);
+  const stats = (await second.call('/api/history/stats', undefined, user)).data;
+  assert.equal(stats.journeys, 22, 'Totals include history beyond the first page and survive restart');
+  assert.equal(stats.battles, 110);
+  assert.equal(stats.losses, 110);
+});
+
+test('estatísticas incluem empates e infinito, não duplicam reenvios e isolam contas', async t => {
+  const api = await app(t), user = await api.register();
+  const empty = (await api.call('/api/history/stats', undefined, user)).data;
+  for (const key of ['journeys', 'battles', 'wins', 'losses', 'draws', 'conquered', 'winRate', 'bestWins', 'bestRound', 'endless']) assert.equal(empty[key], 0);
+  assert.equal(empty.latestJourney, null);
+  assert.deepEqual(empty.classes, []);
+  const sessions = [completeJourney({ endless: true }), completeJourney({ victory: true }), completeJourney()];
+  const startedAt = sessions[0].startedAt;
+  sessions.forEach((session, index) => { session.completedAt = startedAt + 10000 - index * 1000; });
+  for (const session of sessions) {
+    const raw = encodeRun(session, 'completed', user.id);
+    assert.equal((await api.call('/api/history', { raw }, user)).status, 201);
+    assert.equal((await api.call('/api/history', { raw }, user)).status, 200);
+  }
+  const response = await api.call('/api/history/stats', undefined, user);
+  assert.equal(response.status, 200);
+  const stats = response.data;
+  assert.equal(stats.journeys, 3);
+  assert.equal(stats.wins, 20);
+  assert.equal(stats.losses, 9);
+  assert.equal(stats.draws, 1);
+  assert.equal(stats.battles, 30);
+  assert.equal(stats.conquered, 2, 'An endless defeat still conquered the journey');
+  assert.equal(stats.winRate, 67, 'Draws are included in the denominator');
+  assert.equal(stats.bestWins, 10);
+  assert.equal(stats.bestRound, 15);
+  assert.equal(stats.endless, 1);
+  assert.equal(stats.latestJourney.id, sessions[0].runId, 'Latest completion wins over delayed upload order');
+  assert.equal(stats.latestJourney.board, undefined);
+  assert.deepEqual(stats.classes, [{ classId: 'arthur', journeys: 3, conquered: 2 }]);
+  const other = await api.register('other_stats_user');
+  assert.deepEqual((await api.call('/api/history/stats', undefined, other)).data, empty);
 });

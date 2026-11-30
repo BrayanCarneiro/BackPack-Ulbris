@@ -95,6 +95,9 @@ try {
     assert.fail(message ?? expression);
   };
   const click = async selector => {
+    if (await evaluate('Boolean(document.querySelector(".profile-real-career"))&&!document.querySelector(".profile-real-career .profile-metrics, .profile-real-career [role=alert]")')) {
+      await waitFor('Boolean(document.querySelector(".profile-real-career .profile-metrics, .profile-real-career [role=alert]"))');
+    }
     const point=await evaluate(`(()=>{const element=document.querySelector(${JSON.stringify(selector)});element.scrollIntoView({block:'nearest'});const r=element.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()`);
     await send('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1});
     await send('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1});
@@ -194,6 +197,10 @@ try {
     await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
     for (const tab of ['overview','achievements','history','stats','account']) {
       await click(`[data-tab=${tab}]`);
+      if (tab === 'overview' || tab === 'stats') {
+        await waitFor('Boolean(document.querySelector(".profile-real-career .profile-metrics"))');
+        assert.ok(await evaluate('Array.from(document.querySelectorAll(".profile-real-career .profile-metric strong")).every(el=>["0","0%","0 / 0"].includes(el.textContent))'),'New account has zero real totals');
+      }
       assert.ok(await evaluate(`(()=>{const d=document.querySelector('.profile-dialog'),r=d.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&d.scrollWidth<=d.clientWidth;})()`),`Profile ${tab} fits ${width}x${height}`);
       assert.ok(await evaluate(`Array.from(document.querySelectorAll('.profile-tabs button')).every(button=>button.scrollWidth<=button.clientWidth)`),'Tab labels fit their buttons');
     }
@@ -392,8 +399,18 @@ try {
   await waitFor('Boolean(document.querySelector("[data-tab=history]:not([disabled])"))');
   await click('[data-tab=history]');
   await waitFor('document.querySelector(".profile-history-status")?.textContent.includes("Não foi possível")');
+  await click('[data-tab=stats]');
+  await waitFor('Boolean(document.querySelector(".profile-real-career [role=alert]"))');
+  assert.equal(await evaluate('document.querySelectorAll(".profile-real-career .profile-metric").length'),0,'Failed request does not show invented totals');
   await send('Network.setBlockedURLs',{urls:[]});
-  await click('.profile-history-more');
+  await click('.profile-real-career button');
+  await waitFor('Boolean(document.querySelector(".profile-real-career .profile-metrics"))');
+  assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".profile-real-career .profile-metric strong"),el=>el.textContent)'),['5','0','5','0','0%','0 / 1','5','0']);
+  await click('[data-tab=overview]');
+  await waitFor('Boolean(document.querySelector(".profile-latest"))');
+  assert.ok(await evaluate('document.querySelector(".profile-latest").textContent.includes("5 derrotas")'),'Last adventure uses the real result');
+  await click('.profile-real-career [data-go=history]');
+  await waitFor('document.querySelectorAll(".profile-real-history .profile-journey").length===1');
   await waitFor('document.querySelectorAll(".profile-real-history .profile-journey").length===1');
   await click('.profile-journey summary');
   await waitFor('Boolean(document.querySelector(".profile-board"))');

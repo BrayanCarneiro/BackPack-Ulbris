@@ -74,6 +74,15 @@ export const account = {
     if (state.user?.id !== owner) throw new Error('A conta mudou. Abra o perfil novamente.');
     return { ...result, pending: sync?.state() };
   },
+  async profileStats() {
+    const owner = state.user?.id;
+    if (!owner) throw new Error('Entre na sua conta para consultar as estatísticas.');
+    const sync = getHistorySync();
+    await sync?.flush();
+    const stats = await request('../history/stats', undefined, { headers: { 'X-Run-Owner': owner } });
+    if (state.user?.id !== owner) throw new Error('A conta mudou. Abra o perfil novamente.');
+    return { stats, pending: sync?.state() };
+  },
   async historyDetail(id) {
     const owner = state.user?.id;
     if (!owner) throw new Error('Entre na sua conta para consultar o histórico.');

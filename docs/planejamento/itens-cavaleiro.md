@@ -89,7 +89,7 @@ Prévia: `docs/art/items/items-arthur-preview.png`.
 - Raridade: Lendário.
 - Tipo: Espada.
 - Receita: 1 Espada Grande do Cavaleiro + 1 Cristal dourado = Excalibur — Lâmina do Último Juramento.
-- Dano: 20.
+- Dano: 18.
 - Precisão: 100%.
 - Recarga: 2,5 segundos.
 - Chance crítica: 10%.

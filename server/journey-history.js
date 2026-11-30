@@ -1,4 +1,5 @@
 import { decodeRun } from '../src/systems/runCodec.js';
+import { getCareerStats } from '../src/utils/profileStats.js';
 
 export function createJourneyHistory(db) {
   db.exec(`CREATE TABLE IF NOT EXISTS journey_history (
@@ -12,6 +13,7 @@ export function createJourneyHistory(db) {
   }
   const find = db.prepare('SELECT raw, summary, snapshot FROM journey_history WHERE user_id = ? AND run_id = ?');
   const list = db.prepare('SELECT summary FROM journey_history WHERE user_id = ? ORDER BY recorded_at DESC, run_id DESC LIMIT 21 OFFSET ?');
+  const summaries = db.prepare('SELECT summary FROM journey_history WHERE user_id = ? ORDER BY recorded_at DESC, run_id DESC');
   const insert = db.prepare('INSERT INTO journey_history (user_id, run_id, raw, summary, snapshot, recorded_at) VALUES (?, ?, ?, ?, ?, ?)');
 
   function read(raw, owner, recordedAt) {
@@ -53,6 +55,12 @@ export function createJourneyHistory(db) {
       const rows = list.all(owner, offset);
       return { journeys: rows.slice(0, 20).map(row => JSON.parse(row.summary)),
         nextOffset: rows.length > 20 ? offset + 20 : null };
+    },
+    stats(owner) {
+      function* journeys() {
+        for (const row of summaries.iterate(owner)) yield JSON.parse(row.summary);
+      }
+      return getCareerStats(journeys());
     },
     detail(owner, id) {
       const row = find.get(owner, id);

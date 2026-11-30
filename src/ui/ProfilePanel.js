@@ -1,6 +1,7 @@
 import { profileJourneys, profileAchievements, getProfileStats } from '../data/profilePreview.js';
 import './profile.css';
 import mountProfileHistory from './ProfileHistory.js';
+import mountProfileCareer from './ProfileCareer.js';
 
 const tabs = [['overview', 'Resumo'], ['achievements', 'Conquistas'], ['history', 'Histórico'], ['stats', 'Estatísticas'], ['account', 'Conta']];
 const stats = getProfileStats();
@@ -16,7 +17,7 @@ const achievementCard = item => {
 };
 
 export default function mountProfile(container, { user, onClose, onLogout, onAccess }) {
-  container.innerHTML = `<div class="profile-notice"><strong>${user ? 'Perfil em construção' : 'Prévia do perfil'}</strong><span>${user ? 'O Histórico mostra suas jornadas reais. Resumo, estatísticas e conquistas ainda usam exemplos.' : 'Estatísticas, conquistas e jornadas são exemplos. Seu progresso real ainda não aparece aqui.'}</span></div>
+  container.innerHTML = `<div class="profile-notice"><strong>${user ? 'Perfil do aventureiro' : 'Prévia do perfil'}</strong><span>${user ? 'Resumo, Estatísticas e Histórico usam suas jornadas reais. Conquistas ainda são exemplos.' : 'Estatísticas, conquistas e jornadas são exemplos. Seu progresso real ainda não aparece aqui.'}</span></div>
     <nav class="profile-tabs" role="tablist" aria-label="Seções do perfil">${tabs.map(([id, label]) =>
       `<button type="button" role="tab" id="profile-tab-${id}" data-tab="${id}" aria-controls="profile-panel" aria-selected="false" tabindex="-1">${label}</button>`).join('')}</nav>
     <section id="profile-panel" class="profile-content" role="tabpanel" tabindex="0"></section>
@@ -32,6 +33,10 @@ export default function mountProfile(container, { user, onClose, onLogout, onAcc
       if (selected && focus) button.focus();
     }
     content.setAttribute('aria-labelledby', `profile-tab-${id}`);
+    if (user && (id === 'overview' || id === 'stats')) {
+      mountProfileCareer(content, { tab: id, onNavigate: next => renderTab(next, true) });
+      return;
+    }
     if (id === 'overview') {
       content.innerHTML = `<div class="profile-section-heading"><div><small>SEU CAMINHO NA ARENA</small><h2>Diário do aventureiro</h2></div><span class="profile-tag">Arthur · exemplo</span></div>
         <div class="profile-metrics">${metric(stats.conquered, 'Jornadas conquistadas')}${metric(stats.wins, 'Batalhas vencidas')}${metric(`${stats.winRate}%`, 'Vitórias em batalha')}${metric(stats.bestWins, 'Melhor jornada · vitórias')}</div>
@@ -70,7 +75,7 @@ export default function mountProfile(container, { user, onClose, onLogout, onAcc
         <div class="profile-summary"><h3>Classe utilizada</h3><p>Arthur · ${stats.journeys} jornadas · ${stats.conquered} conquistas de jornada</p><p>O modo infinito está incluído nos totais. As estatísticas reais serão registradas ao concluir cada jornada.</p></div>`;
     } else {
       content.innerHTML = `<h2>Minha conta</h2><dl class="account-facts"><div><dt>Usuário</dt><dd class="account-username"></dd></div><div><dt>Membro desde</dt><dd class="account-created"></dd></div><div><dt>Personagem</dt><dd>Arthur · Cavaleiro</dd></div><div><dt>Origem dos dados</dt><dd>${user ? 'Conta local · histórico real' : 'Visitante · perfil demonstrativo'}</dd></div></dl>
-        <p class="account-note">${user ? 'Nome, data de criação e Histórico são reais. Resumo, estatísticas e conquistas ainda usam exemplos.' : 'Esta prévia permite explorar o perfil sem criar uma conta.'}</p>
+        <p class="account-note">${user ? 'Nome, data de criação, Resumo, Estatísticas e Histórico são reais. Conquistas ainda usam exemplos.' : 'Esta prévia permite explorar o perfil sem criar uma conta.'}</p>
         <p class="account-note">Edição de perfil, avatar e recuperação de acesso serão disponibilizados em uma próxima etapa.</p>
         <button type="button" class="account-secondary ${user ? 'account-logout' : 'profile-access'}">${user ? 'Sair da conta' : 'Entrar / Criar conta'}</button>`;
       content.querySelector('.account-username').textContent = user?.username ?? 'Viajante de exemplo';

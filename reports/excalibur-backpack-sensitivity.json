@@ -1,0 +1,157 @@
+{
+  "note": "Only the player weapon changes, in memory; opponents remain at original values. Greatsword has different acquisition cost and effects. Not a global patch comparison.",
+  "results": [
+    {
+      "variant": "original",
+      "wins": 158,
+      "losses": 82,
+      "draws": 0,
+      "groups": [
+        {
+          "group": 0,
+          "wins": 0,
+          "battles": 40
+        },
+        {
+          "group": 1,
+          "wins": 40,
+          "battles": 40
+        },
+        {
+          "group": 2,
+          "wins": 40,
+          "battles": 40
+        },
+        {
+          "group": 3,
+          "wins": 0,
+          "battles": 40
+        },
+        {
+          "group": 4,
+          "wins": 38,
+          "battles": 40
+        },
+        {
+          "group": 5,
+          "wins": 40,
+          "battles": 40
+        }
+      ]
+    },
+    {
+      "variant": "playerDamage16",
+      "wins": 99,
+      "losses": 141,
+      "draws": 0,
+      "groups": [
+        {
+          "group": 0,
+          "wins": 0,
+          "battles": 40
+        },
+        {
+          "group": 1,
+          "wins": 40,
+          "battles": 40
+        },
+        {
+          "group": 2,
+          "wins": 33,
+          "battles": 40
+        },
+        {
+          "group": 3,
+          "wins": 0,
+          "battles": 40
+        },
+        {
+          "group": 4,
+          "wins": 0,
+          "battles": 40
+        },
+        {
+          "group": 5,
+          "wins": 26,
+          "battles": 40
+        }
+      ]
+    },
+    {
+      "variant": "playerDamage14",
+      "wins": 58,
+      "losses": 178,
+      "draws": 4,
+      "groups": [
+        {
+          "group": 0,
+          "wins": 0,
+          "battles": 40
+        },
+        {
+          "group": 1,
+          "wins": 34,
+          "battles": 40
+        },
+        {
+          "group": 2,
+          "wins": 22,
+          "battles": 40
+        },
+        {
+          "group": 3,
+          "wins": 0,
+          "battles": 40
+        },
+        {
+          "group": 4,
+          "wins": 0,
+          "battles": 40
+        },
+        {
+          "group": 5,
+          "wins": 2,
+          "battles": 40
+        }
+      ]
+    },
+    {
+      "variant": "playerGreatsword",
+      "wins": 0,
+      "losses": 240,
+      "draws": 0,
+      "groups": [
+        {
+          "group": 0,
+          "wins": 0,
+          "battles": 40
+        },
+        {
+          "group": 1,
+          "wins": 0,
+          "battles": 40
+        },
+        {
+          "group": 2,
+          "wins": 0,
+          "battles": 40
+        },
+        {
+          "group": 3,
+          "wins": 0,
+          "battles": 40
+        },
+        {
+          "group": 4,
+          "wins": 0,
+          "battles": 40
+        },
+        {
+          "group": 5,
+          "wins": 0,
+          "battles": 40
+        }
+      ]
+    }
+  ]
+}

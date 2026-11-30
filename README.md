@@ -1,6 +1,10 @@
 # Ulbris Backpack Battles
 
-Versão **0.8.5** — Clean code.
+Versão **0.8.20** — Alteração em itens.
+
+Excalibur com dano base reduzido de 20 para 18, com comparação antes/depois.
+Rivais montam sinergias e renovam equipamentos a partir da rodada 8. Resumo e
+Estatísticas do perfil agora usam o histórico real da conta.
 
 Refatorações pequenas na loja, no catálogo e no histórico, formatação de dano
 compartilhada e remoção de comentários. Fontes PNG dos atlas preservadas fora da
@@ -11,8 +15,8 @@ Perfil com abas, histórico no banco local e resumo de dano na vitória e no
 histórico. Loja inicial aleatória, progressão de raridades por rodada e mochila
 inicial exclusiva do Arthur. Inclui a Lança com penetração de armadura.
 Configurações de gráfico: temas escuro e claro, qualidade Baixa ou Normal e
-velocidade de batalha até 5x. Resumo do perfil, estatísticas e conquistas ainda
-usam exemplos; contas e histórico reais exigem a API local.
+velocidade de batalha até 5x. Resumo, estatísticas e histórico usam jornadas reais
+da conta com a API local; conquistas ainda usam exemplos.
 
 Cadastro por usuário e senha, perfil com Arthur, jornadas vinculadas à conta no
 banco local, proteção ao trocar contas, ajustes nos botões e continuidade do
@@ -26,7 +30,10 @@ esquerdo; visitantes podem usar **Explorar prévia do perfil**, inclusive sem AP
 Para contas, **Histórico já usa dados reais do banco local**: jornadas concluídas,
 datas, resultado, modo, contadores e mochila da última batalha com reserva.
 Resultados pendentes têm fila própria no navegador e são reenviados sem duplicação.
-Resumo, Conquistas e Estatísticas ainda são exemplos, identificados na tela.
+Resumo e Estatísticas incluem todo o histórico concluído da conta, com empates,
+modo infinito, recordes e última aventura por data de conclusão. Jornadas em
+andamento e resultados ainda não enviados não entram nos totais. Conquistas ainda
+são exemplos, identificados na tela.
 Visitantes continuam com a prévia demonstrativa. Nome e data de criação usam a
 conta real quando autenticada. Consulte [o planejamento do perfil](docs/planejamento/perfil.md).
 
@@ -128,6 +135,8 @@ Para criar Excalibur, cada Espada Grande precisa completar seu **Juramento: 2 ba
 equipada**, sem precisar do Cristal dourado nesse período. Depois, conecte espada
 e cristal e complete outra batalha para fundir. A receita mostra o contador entre
 os ingredientes. Cancelamentos e espadas na reserva não contam.
+A Excalibur tem **18 de dano base**, após redução de 20 para 18 aplicada a
+jogadores e rivais. [Comparação de dano e limites do ajuste](reports/excalibur-damage-adjustment.md).
 O Peitoral do Bastião é **épico**, disponível a partir da rodada 7. Épicos começam
 com **5% por oferta** e chegam a **15% na rodada 10**. Depois, ganham 1 ponto
 percentual por rodada até **25% na rodada 20**, reduzindo os comuns até 10%.
@@ -154,12 +163,21 @@ Não escolhem diretamente do catálogo nem testam combinações em combate para
 selecionar a mais forte. Os atributos de combate são iguais para ambos os lados.
 
 A progressão dá tempo ao jogador para montar a primeira fusão: os rivais só
-procuram ferro e uma segunda arma a partir da rodada 3. Fazem no máximo uma
-renovação por loja e limitam seu gasto à renda da rodada, preservando o saldo
-não usado. O primeiro rival investe até 13 dos 14 de ouro iniciais. Os históricos
+procuram ferro e uma segunda arma a partir da rodada 3. Até a rodada 7, no modo
+Normal, fazem no máximo uma renovação por loja e limitam seu gasto à renda da
+rodada, preservando o saldo não usado. O primeiro rival investe até 13 dos 14 de ouro iniciais. Os históricos
 dos NPCs avançam através de treinos espelhados reais; não são campanhas do jogador
 com meta de vitórias ou eliminação por vidas. Cada fusão tem ingredientes,
 posição e batalha concluída verificáveis no histórico.
+
+A partir da **rodada 8**, rivais do nível Normal ou superior avaliam a mochila
+inteira: dano sob bloqueios, estamina, cura, armaduras, fadiga, estrelas ativas e
+ingredientes de fusão. Escolhem um estilo a partir das armas já adquiridas
+(baluarte, fogo, machados ou espadas), comparam posições e giros e podem vender
+equipamento antigo para comprar uma melhoria real. Usam o saldo acumulado e
+até quatro renovações no Normal; os níveis superiores mantêm seus limites maiores.
+Há limites de busca e cache de formações, sem escolher inimigos com base na
+mochila do jogador. [Comparação e limites da medição](reports/rival-strategy.md).
 
 `npm run simulate:balance` executa 300 jornadas por nível de habilidade (900 no
 total), com compras reais, 10 vitórias e 5 vidas. Para outra bateria de sementes:

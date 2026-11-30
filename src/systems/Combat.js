@@ -8,7 +8,7 @@ const EPSILON = 1e-8;
 const round = value => Math.round(value * 1e6) / 1e6;
 const damageEvents = new Set(['attack', 'burn', 'bleed', 'fatigue']);
 
-function createFighter(board) {
+export function createFighter(board) {
   const pieces = [...board.bags, ...board.items].filter(piece => piece.x !== null);
   const effectiveness = piece => {
     if (!getCombatItem(piece).isArmor) return 1;

@@ -20,7 +20,7 @@ export const combatItems = {
     criticalChance: 0.05, criticalMultiplier: 1.5, bleedChance: 0.3, bleedDamage: 2, bleedTurns: 3, bleedingCriticalChance: 0.2 },
   'knight-greatsword': { damage: 15, accuracy: 0.8, staminaCost: 3, cooldown: 3.2,
     criticalChance: 0.1, criticalMultiplier: 1.5, freeStaminaAboveArmor: 15 },
-  excalibur: { damage: 20, accuracy: 1, staminaCost: 3, cooldown: 2.5,
+  excalibur: { damage: 18, accuracy: 1, staminaCost: 3, cooldown: 2.5,
     criticalChance: 0.1, criticalMultiplier: 1.5, lastLightThreshold: 0.25, lastLightHealingRatio: 0.2,
     lastLightHealingOnly: true, lightEvery: 5, lightDamage: 5, lightArmor: 5 },
   'traveler-bag': {},
