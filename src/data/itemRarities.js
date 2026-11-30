@@ -13,6 +13,7 @@ export const itemRarityIds = {
   'traveler-bag': 'common', 'long-bag': 'common', pouch: 'common',
   sword: 'common', shield: 'common', potion: 'common',
   'quick-daggers': 'common', hatchet: 'common',
+  spear: 'rare',
   'refined-iron': 'uncommon', 'vigor-potion': 'uncommon', 'protection-potion': 'uncommon',
   whetstone: 'uncommon', 'vital-crystal': 'uncommon', 'armored-crystal': 'uncommon',
   'energy-crystal': 'uncommon', 'leather-helmet': 'uncommon', 'leather-chestplate': 'uncommon',
@@ -31,23 +32,23 @@ export function getItemRarity(item) {
 }
 
 export function getShopRarityChances(round) {
-  if (round < 6) {
-    const growth = Math.max(0, Math.floor(round) - 1);
-    return { common: (70 - 5 * growth) / 100, uncommon: (25 + 2.5 * growth) / 100,
-      rare: (5 + 2.5 * growth) / 100, epic: 0, legendary: 0 };
-  }
-  // Each subsequent round shifts 2 percentage points from common to rare/epic.
-  // Cap the progression so basic recipe ingredients remain available in endless.
-  const growth = Math.min(15, Math.floor(round) - 6);
-  return { common: (40 - 2 * growth) / 100, uncommon: 0.3,
-    rare: (20 + growth) / 100, epic: (10 + growth) / 100, legendary: 0 };
+  const stage = Math.max(1, Math.floor(round));
+  const early = [
+    [80, 19, 1, 0], [77, 21, 2, 0], [74, 23, 3, 0],
+    [50, 30, 20, 0], [45, 30, 25, 0], [40, 30, 30, 0],
+    [35, 30, 30, 5], [30, 30, 32, 8], [25, 30, 33, 12],
+  ];
+  // Keep basic ingredients available in endless; cap progression at round 20.
+  const growth = Math.min(10, Math.max(0, stage - 10));
+  const [common, uncommon, rare, epic] = early[stage - 1] ?? [20 - growth, 30, 35, 15 + growth];
+  return { common: common / 100, uncommon: uncommon / 100, rare: rare / 100, epic: epic / 100, legendary: 0 };
 }
 
 // Choose a tier by its total chance, then an item uniformly inside that tier.
 // One random draw per offer keeps seeded shopping reproducible.
 export function getShopDistribution(catalog, round) {
   const chances = getShopRarityChances(round);
-  const available = catalog.filter(item => item.acquisition !== 'fusion' && chances[getItemRarity(item).id] > 0);
+  const available = catalog.filter(item => !item.acquisition && chances[getItemRarity(item).id] > 0);
   if (!available.length) throw new RangeError('Nenhum item disponível para sortear nesta loja.');
   const counts = new Map();
   for (const item of available) {

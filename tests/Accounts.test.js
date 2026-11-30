@@ -47,6 +47,8 @@ test('login aceita caixa diferente, rejeita duplicação, senha incorreta e usu�
   const wrong = await app.call('login', { ...credentials, password: 'Senha incorreta' });
   const missing = await app.call('login', { ...credentials, username: 'desconhecido' });
   assert.equal(wrong.status, 401);
+  assert.equal((await app.call('login', { ...credentials, password: '1234' })).status, 401,
+    'O login verifica senhas curtas em vez de aplicar a política de cadastro');
   assert.deepEqual(missing.data, wrong.data);
   const login = await app.call('login', { ...credentials, username: 'cavaleiro_01' });
   assert.equal(login.status, 200);

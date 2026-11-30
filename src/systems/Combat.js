@@ -112,6 +112,10 @@ export default class Combat {
     this.elapsedMs = 0;
     this.accumulator = 0;
     this.result = null;
+    this.statistics = {
+      player: { maxHitDamage: 0, damageReceived: 0 },
+      enemy: { maxHitDamage: 0, damageReceived: 0 },
+    };
   }
 
   advance(deltaMs) {
@@ -284,6 +288,14 @@ export default class Combat {
       this.result = playerDead && enemyDead ? 'draw' : playerDead ? 'defeat' : 'victory';
       events.push({ type: 'result', result: this.result });
     }
+    for (const event of events) {
+      if (!['attack', 'burn', 'bleed', 'fatigue'].includes(event.type)) continue;
+      // Count actual loss of armor and health, after mitigation and overkill.
+      const damage = round(Math.max(0, event.armorDamage ?? 0) + Math.max(0, event.healthDamage ?? 0));
+      const target = event.type === 'attack' ? event.target : event.side;
+      this.statistics[target].damageReceived = round(this.statistics[target].damageReceived + damage);
+      if (event.type === 'attack') this.statistics[event.side].maxHitDamage = Math.max(this.statistics[event.side].maxHitDamage, damage);
+    }
     return events;
   }
 
@@ -426,7 +438,9 @@ export default class Combat {
     }
     blocked = Math.min(attack.damage, blocked);
     const remaining = round((attack.damage - blocked) * (target.armor > 0 ? target.armoredDamageMultiplier : 1));
-    const armorDamage = Math.min(target.armor, remaining);
+    // Penetration splits damage after shields and damage reduction; it adds no damage.
+    const piercingDamage = attack.hit ? round(remaining * (weapon?.armorPenetration ?? 0)) : 0;
+    const armorDamage = Math.min(target.armor, round(remaining - piercingDamage));
     const healthDamage = Math.min(target.health, round(remaining - armorDamage));
     target.armor = round(target.armor - armorDamage);
     target.health = round(target.health - healthDamage);

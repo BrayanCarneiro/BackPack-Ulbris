@@ -118,6 +118,12 @@ try {
   })()`);
   await click('.account-badge');
   await waitFor('document.querySelector("#account-username")&&!document.querySelector(".account-dialog [disabled]")');
+  await click('.profile-preview');
+  assert.equal(await evaluate('document.querySelectorAll(".profile-tabs [role=tab]").length'),5);
+  assert.match(await evaluate('document.querySelector(".profile-notice").textContent'),/exemplos/);
+  await click('[data-tab=account]');
+  assert.match(await evaluate('document.querySelector(".account-username").textContent'),/Viajante/);
+  await click('.profile-access');
   await click('[data-mode="register"]');
   const username='Cavaleiro_Ulbris_1234567';
   const password='Senha de teste 123!';
@@ -132,6 +138,7 @@ try {
   await waitFor(`document.querySelector('.account-badge strong').textContent===${JSON.stringify(username)}&&!document.querySelector('dialog[open]')`,'Registration succeeds');
   for (const [width,height] of [[1440,900],[320,568],[390,844],[844,390]]) {
     await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<900});
+    await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
     const bounds=await evaluate(`(()=>{
       const profile=document.querySelector('.account-badge').getBoundingClientRect();
       const settings=document.querySelector('.settings-button').getBoundingClientRect();
@@ -177,12 +184,38 @@ try {
     const {loadRun,saveRun}=await import('/src/systems/RunSave.js');
     const {default:Session}=await import('/src/systems/ShoppingSession.js');
     smokeAssert(loadRun().status==='empty','new account does not inherit guest save');
-    const own=new Session({classId:'arthur'});own.gold=4;saveRun(own);
+    const own=new Session({classId:'arthur'});own.offers[1]={id:'sword',sold:false,locked:false};own.gold=4;saveRun(own);
   })()`);
   await shot('menu-desktop');
   await click('.account-badge');
-  await waitFor('Boolean(document.querySelector(".account-logout:not([disabled])"))');
+  await waitFor('Boolean(document.querySelector("[data-tab=account]:not([disabled])"))'); await click('[data-tab=account]'); await waitFor('Boolean(document.querySelector(".account-logout:not([disabled])"))');
   assert.equal(await evaluate('document.querySelector(".account-username").textContent'),username);
+  for (const [width,height] of [[1440,900],[320,568],[390,844],[844,390]]) {
+    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<900});
+    await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
+    for (const tab of ['overview','achievements','history','stats','account']) {
+      await click(`[data-tab=${tab}]`);
+      assert.ok(await evaluate(`(()=>{const d=document.querySelector('.profile-dialog'),r=d.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&d.scrollWidth<=d.clientWidth;})()`),`Profile ${tab} fits ${width}x${height}`);
+      assert.ok(await evaluate(`Array.from(document.querySelectorAll('.profile-tabs button')).every(button=>button.scrollWidth<=button.clientWidth)`),'Tab labels fit their buttons');
+    }
+  }
+  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  await click('[data-tab=achievements]');
+  assert.equal(await evaluate('document.querySelectorAll(".profile-achievement").length'),8);
+  await evaluate(`(()=>{const select=document.querySelector('[data-filter=state]');select.value='pending';select.dispatchEvent(new Event('change'));})()`);
+  assert.equal(await evaluate('document.querySelectorAll(".profile-achievement").length'),4);
+  assert.equal(await evaluate('document.querySelectorAll(".profile-achievement.is-unlocked").length'),0);
+  await evaluate(`(()=>{const state=document.querySelector('[data-filter=state]');state.value='unlocked';state.dispatchEvent(new Event('change'));const category=document.querySelector('[data-filter=category]');category.value='Coleção';category.dispatchEvent(new Event('change'));})()`);
+  assert.equal(await evaluate('document.querySelectorAll(".profile-achievement").length'),1);
+  await shot('profile-achievements');
+  await click('[data-tab=history]');
+  await waitFor('document.querySelector(".profile-history-status")?.textContent.includes("Nenhuma jornada")');
+  assert.equal(await evaluate('document.querySelectorAll(".profile-journey").length'),0,'New account has no invented history');
+  await shot('profile-history-empty');
+  await click('[data-tab=overview]');
+  await send('Input.dispatchKeyEvent',{type:'keyDown',key:'ArrowRight',code:'ArrowRight',windowsVirtualKeyCode:39});
+  assert.equal(await evaluate('document.querySelector("[role=tab][aria-selected=true]").dataset.tab'),'achievements');
+  await click('[data-tab=overview]');
   await shot('profile-desktop');
   await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
   await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
@@ -199,7 +232,7 @@ try {
   assert.equal(await evaluate(`Object.values(localStorage).some(value=>value.includes(${JSON.stringify(password)}))`),false,'No password in browser storage');
   await evaluate(`(async()=>{const {loadRun}=await import('/src/systems/RunSave.js');window.ownedSessionBeforeLogout=loadRun().session;})()`);
   await click('.account-badge');
-  await waitFor('Boolean(document.querySelector(".account-logout:not([disabled])"))');
+  await waitFor('Boolean(document.querySelector("[data-tab=account]:not([disabled])"))'); await click('[data-tab=account]'); await waitFor('Boolean(document.querySelector(".account-logout:not([disabled])"))');
   await click('.account-logout');
   await waitFor('document.querySelector(".account-badge strong").textContent==="Viajante"&&!document.querySelector("dialog[open]")');
   assert.equal(await evaluate(`(async()=>{const {loadRun}=await import('/src/systems/RunSave.js');return loadRun().session.gold;})()`),9,'Logout restores guest save');
@@ -218,7 +251,7 @@ try {
   assert.equal(await evaluate(`(async()=>{const {loadRun}=await import('/src/systems/RunSave.js');return loadRun().status;})()`),'empty');
   assert.equal(await evaluate(`(async()=>{const {saveRun}=await import('/src/systems/RunSave.js');return saveRun(ownedSessionBeforeLogout);})()`),false,
     'A different account cannot adopt the first account session');
-  await click('.account-badge'); await waitFor('Boolean(document.querySelector(".account-logout:not([disabled])"))');
+  await click('.account-badge'); await waitFor('Boolean(document.querySelector("[data-tab=account]:not([disabled])"))'); await click('[data-tab=account]'); await waitFor('Boolean(document.querySelector(".account-logout:not([disabled])"))');
   await click('.account-logout');
   await waitFor('document.querySelector(".account-badge strong").textContent==="Viajante"&&!document.querySelector("dialog[open]")');
   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
@@ -235,10 +268,17 @@ try {
   await waitFor(`document.querySelector('.account-badge strong').textContent===${JSON.stringify(username)}&&!document.querySelector('dialog[open]')`,'Login on mobile');
   assert.equal(await evaluate(`(async()=>{const {loadRun}=await import('/src/systems/RunSave.js');return loadRun().session.gold;})()`),4,'Login restores the account save');
   await click('.account-badge');
-  await waitFor('Boolean(document.querySelector(".account-logout:not([disabled])"))');
+  await waitFor('Boolean(document.querySelector("[data-tab=account]:not([disabled])"))'); await click('[data-tab=account]'); await waitFor('Boolean(document.querySelector(".account-logout:not([disabled])"))');
   const fits=await evaluate(`(()=>{const r=document.querySelector('dialog').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight;})()`);
   assert.ok(fits,'Mobile profile fits the viewport');
   await shot('profile-mobile');
+  await click('[data-tab=overview]');
+  await shot('profile-overview-mobile');
+  await click('[data-tab=achievements]');
+  await shot('profile-achievements-mobile');
+  await evaluate(`(async()=>{const {setThemeMode}=await import('/src/config/theme.js');setThemeMode('dark');})()`);
+  await shot('profile-dark-mobile');
+  await evaluate(`(async()=>{const {setThemeMode}=await import('/src/config/theme.js');setThemeMode('light');})()`);
   for (const path of ['/server/accounts.js','/.local-data/accounts.sqlite']) {
     const response=await fetch(origin+path);
     assert.ok([403,404].includes(response.status),'Private server files are not exposed');
@@ -296,7 +336,7 @@ try {
   await waitFor('Boolean(smokeGame.scene.getScene("MenuScene").continueJourneyButton?.active)','Menu finished rendering after conflict resolution');
   // With no visitor journey, logging out removes Continue completely, also after reload.
   await evaluate(`localStorage.removeItem('ulbris.current-run')`);
-  await click('.account-badge'); await waitFor('Boolean(document.querySelector(".account-logout:not([disabled])"))');
+  await click('.account-badge'); await waitFor('Boolean(document.querySelector("[data-tab=account]:not([disabled])"))'); await click('[data-tab=account]'); await waitFor('Boolean(document.querySelector(".account-logout:not([disabled])"))');
   await click('.account-logout');
   await waitFor('document.querySelector(".account-badge strong").textContent==="Viajante"&&!document.querySelector("dialog[open]")');
   assert.equal(await evaluate('smokeGame.scene.getScene("MenuScene").continueJourneyButton'),null,'Logout hides the account journey');
@@ -318,6 +358,7 @@ try {
       const {setThemeMode}=await import('/src/config/theme.js');setThemeMode('light');
       const {default:Session}=await import('/src/systems/ShoppingSession.js');
       window.themeSession=new Session({classId:'arthur'});
+      themeSession.offers[0]={id:'sword',sold:false,locked:false};
       themeSession.buy('sword');themeSession.board.move('item','sword',0,0);
       for(const scene of smokeGame.scene.getScenes(true)) smokeGame.scene.stop(scene.scene.key);
       smokeGame.scene.start('ShopScene',{session:themeSession});
@@ -336,6 +377,44 @@ try {
     await waitFor('smokeGame.scene.isActive("BattleScene")&&Boolean(smokeGame.scene.getScene("BattleScene").combat)');
     await shot('light-battle-'+width);
   }
+  // Complete a real session lifecycle while history is offline. The end scene
+  // must queue the snapshot before clearing the active save.
+  await send('Network.setBlockedURLs',{urls:['*/api/history*']});
+  await evaluate(`(async()=>{
+    const {completeJourney}=await import('/tests/helpers/completedJourney.js');
+    window.finishedHistorySession=completeJourney();
+    for(const scene of smokeGame.scene.getScenes(true)) smokeGame.scene.stop(scene.scene.key);
+    smokeGame.scene.start('RunEndScene',{session:finishedHistorySession});
+  })()`);
+  await waitFor('smokeGame.scene.isActive("RunEndScene")');
+  await waitFor(`(async()=>{const {getHistorySync}=await import('/src/systems/RunSave.js');return getHistorySync().state().pending===1;})()`);
+  await evaluate(`void smokeGame.scene.getScene('RunEndScene').scene.start('MenuScene')`);
+  await waitFor('smokeGame.scene.isActive("MenuScene")&&!document.querySelector(".account-widget").hidden');
+  await click('.account-badge');
+  await waitFor('Boolean(document.querySelector("[data-tab=history]:not([disabled])"))');
+  await click('[data-tab=history]');
+  await waitFor('document.querySelector(".profile-history-status")?.textContent.includes("Não foi possível")');
+  await send('Network.setBlockedURLs',{urls:[]});
+  await click('.profile-history-more');
+  await waitFor('document.querySelectorAll(".profile-real-history .profile-journey").length===1');
+  await click('.profile-journey summary');
+  await waitFor('Boolean(document.querySelector(".profile-board"))');
+  assert.equal(await evaluate('document.querySelectorAll(".profile-board-cell").length'),64);
+  assert.match(await evaluate('document.querySelector(".profile-board-legend").textContent'),/Espada de treino/,'History keeps the pre-fusion sword');
+  assert.match(await evaluate('document.querySelector(".profile-journey-detail").textContent'),/Poção de vida/,'Reserve is retained');
+  for(const [width,height] of [[1440,900],[320,568],[390,844]]) {
+    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<900});
+    assert.ok(await evaluate(`(()=>{const d=document.querySelector('.profile-dialog');return d.scrollWidth<=d.clientWidth;})()`),'Real history fits the viewport');
+    await shot('profile-real-history-'+width);
+  }
+  await click('.account-close');
+  await evaluate(`(async()=>{const {getRunSync,getHistorySync}=await import('/src/systems/RunSave.js');await getRunSync().flush();await getHistorySync().flush();localStorage.clear();window.beforeHistoryReload=true;})()`);
+  await send('Page.reload');
+  await waitFor(`(async()=>{if(window.beforeHistoryReload)return false;window.smokeGame=(await import(document.querySelector('script[src*="/src/main.js"]').src)).default;return smokeGame.scene.isActive('MenuScene')&&document.querySelector('.account-badge strong')?.textContent===${JSON.stringify(username)};})()`);
+  await click('.account-badge');
+  await waitFor('Boolean(document.querySelector("[data-tab=history]:not([disabled])"))');
+  await click('[data-tab=history]');
+  await waitFor('document.querySelectorAll(".profile-real-history .profile-journey").length===1','History survives clearing browser storage');
   assert.deepEqual(errors,[],'No browser runtime errors');
   console.log(JSON.stringify({result:'passed',screenshots:output,profilePosition:position}));
 } finally {socket?.close();browser.kill();await app.close();}

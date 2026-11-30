@@ -1,3 +1,4 @@
+import { setShopOffers } from './helpers/shopOffers.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import ShoppingSession from '../src/systems/ShoppingSession.js';
@@ -6,8 +7,9 @@ import { getStarTargets } from '../src/utils/itemStars.js';
 import { opponentBudget, roundIncome } from '../src/data/economy.js';
 import { getCombatItem } from '../src/data/combatItems.js';
 
-test('primeira loja permite comprar um conjunto completo com os 14 de ouro iniciais', () => {
+test('conjunto básico quando oferecido cabe nos 14 de ouro iniciais', () => {
   const session = new ShoppingSession();
+  setShopOffers(session);
   for (const id of ['traveler-bag', 'sword', 'shield', 'potion']) assert.equal(session.buy(id), null);
   assert.equal(session.gold, 1);
   assert.equal(session.board.bags.length, 1);
@@ -20,6 +22,7 @@ test('primeira loja permite comprar um conjunto completo com os 14 de ouro inici
 
 test('renovar custa um ouro, preserva ofertas fixadas e repõe espaços vendidos', () => {
   const session = new ShoppingSession({ random: () => 0.25 });
+  setShopOffers(session);
   session.toggleOfferLock(2);
   session.buy('sword');
   const locked = { ...session.offers[2] };
@@ -36,6 +39,7 @@ test('renovar custa um ouro, preserva ofertas fixadas e repõe espaços vendidos
 
 test('renovar sem ouro ou com todas as ofertas fixadas não altera estoque nem cobra', () => {
   const session = new ShoppingSession();
+  setShopOffers(session);
   for (let i = 0; i < session.offers.length; i++) session.toggleOfferLock(i);
   const before = JSON.stringify(session.offers);
   assert.ok(session.reroll());
@@ -50,6 +54,7 @@ test('renovar sem ouro ou com todas as ofertas fixadas não altera estoque nem c
 
 test('renda é paga uma única vez após resultado e ofertas fixadas atravessam rodadas', () => {
   const session = new ShoppingSession({ random: () => 0.5 });
+  setShopOffers(session);
   session.toggleOfferLock(0);
   for (const result of ['victory', 'defeat', 'draw']) {
     const gold = session.gold;
@@ -69,6 +74,7 @@ test('renda é paga uma única vez após resultado e ofertas fixadas atravessam 
 
 test('venda paga metade do preço, protege mochilas ocupadas e não permite vender duas vezes', () => {
   const session = new ShoppingSession();
+  setShopOffers(session);
   session.buy('traveler-bag'); session.buy('sword');
   session.board.move('bag', 'traveler-bag', 0, 0);
   session.board.move('item', 'sword', 0, 0);
@@ -85,6 +91,7 @@ test('venda paga metade do preço, protege mochilas ocupadas e não permite vend
 
 test('fusão atualiza o preço de venda sem gerar ouro gratuitamente', () => {
   const session = new ShoppingSession();
+  setShopOffers(session);
   for (const id of ['traveler-bag', 'sword', 'refined-iron']) session.buy(id);
   session.board.move('bag', 'traveler-bag', 0, 0);
   session.board.move('item', 'sword', 0, 0);
@@ -99,6 +106,7 @@ test('fusão atualiza o preço de venda sem gerar ouro gratuitamente', () => {
 
 test('comprar, vender, renovar e fixar ficam bloqueados durante a batalha e após o fim', () => {
   const session = new ShoppingSession();
+  setShopOffers(session);
   session.buy('sword');
   session.beginBattle();
   const gold = session.gold;

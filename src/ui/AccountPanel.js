@@ -3,6 +3,7 @@ import createSettingsPanel from './SettingsPanel.js';
 import { theme, subscribeTheme } from '../config/theme.js';
 import { isLowQuality, subscribeQuality } from '../config/quality.js';
 import addBrandLogo from '../components/BrandLogo.js';
+import mountProfile from './ProfilePanel.js';
 import './account.css';
 
 let panel;
@@ -24,7 +25,7 @@ function createPanel() {
   dialog.style.setProperty('--account-avatar', `url("${avatarUrl.href}")`);
   dialog.setAttribute('aria-labelledby', 'account-title');
   document.body.append(root, dialog);
-  let source = null, inputWasEnabled = true, busy = false, mode = 'login', lastUsername = '';
+  let source = null, inputWasEnabled = true, busy = false, mode = 'login', lastUsername = '', preview = false;
   const badge = root.querySelector('button');
   const settings = createSettingsPanel(root, () => source);
 
@@ -63,6 +64,8 @@ function createPanel() {
 
   function render() {
     const { user, available } = account.state;
+    const showProfile = Boolean(user) || preview;
+    dialog.classList.toggle('profile-dialog', showProfile);
     const registration = mode === 'register';
     dialog.innerHTML = `<button type="button" class="account-close" aria-label="Fechar">×</button>
       <header class="account-heading"><span class="account-avatar account-avatar-large" aria-hidden="true"></span>
@@ -70,9 +73,25 @@ function createPanel() {
       <h1 id="account-title"></h1><p class="account-subtitle"></p></header>
       <div class="account-content"></div><p class="account-status" role="alert" aria-live="polite"></p>`;
     dialog.querySelector('.account-close').addEventListener('click', close);
-    dialog.querySelector('h1').textContent = user ? user.username : registration ? 'Crie sua conta' : 'Bem-vindo de volta';
-    dialog.querySelector('.account-subtitle').textContent = user ? 'Cavaleiro · Arthur' : 'Sua próxima jornada começa aqui.';
+    dialog.querySelector('h1').textContent = user ? user.username : preview ? 'Viajante de exemplo' : registration ? 'Crie sua conta' : 'Bem-vindo de volta';
+    dialog.querySelector('.account-subtitle').textContent = showProfile ? 'Cavaleiro · Arthur' : 'Sua próxima jornada começa aqui.';
     const content = dialog.querySelector('.account-content');
+    if (showProfile) {
+      mountProfile(content, { user, onClose: close, onAccess: () => { preview = false; render(); },
+        onLogout: async () => {
+          setBusy(true); status('Saindo…');
+          try { await account.logout(); setBusy(false); restartMenu(); }
+          catch (error) { setBusy(false); status(error.message); }
+        } });
+      return;
+    }
+    const addPreview = () => {
+      const button = document.createElement('button');
+      button.type = 'button'; button.className = 'account-secondary profile-preview';
+      button.textContent = 'Explorar prévia do perfil';
+      button.addEventListener('click', () => { preview = true; render(); });
+      content.append(button);
+    };
     if (!available) {
       content.innerHTML = `<p class="account-note">As contas estão indisponíveis neste endereço. Você pode continuar jogando como visitante.</p>
         <button class="account-primary account-retry" type="button">Tentar novamente</button>`;
@@ -86,22 +105,7 @@ function createPanel() {
         }
         catch (error) { setBusy(false); status(error.message); }
       });
-      return;
-    }
-    if (user) {
-      content.innerHTML = `<dl class="account-facts"><div><dt>Usuário</dt><dd class="account-username"></dd></div>
-        <div><dt>Membro desde</dt><dd class="account-created"></dd></div></dl>
-        <button class="account-primary account-play" type="button">Continuar jogando</button>
-        <button class="account-secondary account-logout" type="button">Sair da conta</button>`;
-      content.querySelector('.account-username').textContent = user.username;
-      content.querySelector('.account-created').textContent = new Date(user.createdAt)
-        .toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
-      content.querySelector('.account-play').addEventListener('click', close);
-      content.querySelector('.account-logout').addEventListener('click', async () => {
-        setBusy(true); status('Saindo…');
-        try { await account.logout(); setBusy(false); restartMenu(); }
-        catch (error) { setBusy(false); status(error.message); }
-      });
+      addPreview();
       return;
     }
     content.innerHTML = `<div class="account-tabs" role="group" aria-label="Acesso à conta">
@@ -112,7 +116,7 @@ function createPanel() {
           aria-describedby="account-username-hint" placeholder="Seu nome de aventureiro" required autocapitalize="none" spellcheck="false">
         <small id="account-username-hint">3 a 24 letras, números ou _</small>
         <label for="account-password">Senha</label>
-        <input id="account-password" name="password" type="password" minlength="8" maxlength="128" required>
+        <input id="account-password" name="password" type="password" minlength="${registration ? 8 : 1}" maxlength="128" required>
         ${registration ? `<label for="account-confirm">Confirmar senha</label>
           <input id="account-confirm" name="confirmation" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
           <p class="account-note">Guarde sua senha: a recuperação de acesso ainda não está disponível.</p>` : ''}
@@ -121,7 +125,7 @@ function createPanel() {
     content.querySelector('#account-username').value = lastUsername;
     const password = content.querySelector('#account-password');
     password.autocomplete = registration ? 'new-password' : 'current-password';
-    password.placeholder = 'Pelo menos 8 caracteres';
+    password.placeholder = registration ? 'Pelo menos 8 caracteres' : 'Sua senha';
     content.querySelector('[type="submit"]').textContent = registration ? 'Criar minha conta' : 'Entrar na conta';
     for (const button of content.querySelectorAll('[data-mode]')) {
       button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
@@ -150,13 +154,14 @@ function createPanel() {
         password.focus();
       }
     });
+    addPreview();
   }
 
   badge.addEventListener('click', async () => {
     if (!source || dialog.open) return;
     inputWasEnabled = source.input.enabled;
     source.input.enabled = false;
-    mode = 'login'; lastUsername = '';
+    mode = 'login'; lastUsername = ''; preview = false;
     render(); dialog.showModal();
     setBusy(true); status('Conectando…');
     const previousOwner = account.state.user?.id;

@@ -271,7 +271,7 @@ export default class BattleScene extends AssetScene {
 
   finalizeBattle() {
     if (this.battleReport || !this.combat.result) return this.battleReport;
-    const report = this.session.finishBattle(this.combat.result);
+    const report = this.session.finishBattle(this.combat.result, this.combat.statistics.player);
     if (!report) return;
     this.battleReport = report;
     clearInterval(this.backgroundTimer);

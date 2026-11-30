@@ -35,6 +35,7 @@ export function getItemDetails(value) {
     if (stats.followUpAttackChance) effect('Terceiro golpe', `${percent(stats.followUpAttackChance)} de chance se o segundo acertar`, 'Sem custo de estamina · exige acerto próprio.');
     if (stats.thirdAttackCriticalChance) effect('Crítico do terceiro golpe', `${percent(stats.thirdAttackCriticalChance)} de chance · ${number(stats.damage * stats.criticalMultiplier)} de dano`);
   }
+  if (stats.armorPenetration) effect('Penetração de armadura', `${percent(stats.armorPenetration)} do dano ignora a armadura`, 'Após bloqueios e redução de dano, essa parte atinge diretamente a vida. O restante é absorvido normalmente.');
   const burnDamage = (damage, turns) => `${number(damage)} de dano à vida a cada ${number(combatRules.statusTurnSeconds)} s por ${number(turns * combatRules.statusTurnSeconds)} s`;
   if (stats.oathHealthLoss) effect('Juramento', `+${number(stats.oathArmor)} de escudo ao perder ${percent(stats.oathHealthLoss)} da vida máxima`, 'Perda acumulada de vida · 1 vez por batalha · escudo soma à armadura.');
   if (stats.armorEffectiveness) effect('Armaduras na mochila', `+${percent(stats.armorEffectiveness - 1)} de eficácia`, 'Exige a peça de armadura inteira dentro desta mochila · não acumula entre mochilas.');

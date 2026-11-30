@@ -1,6 +1,13 @@
 # Ulbris Backpack Battles
 
-Versão **0.8.0** — Configurações de gráfico: temas escuro e claro, qualidade Baixa ou Normal e velocidade de batalha até 5x.
+Versão **0.8.4** — Perfil, histórico real de jornadas e configurações.
+
+Perfil com abas, histórico no banco local e resumo de dano na vitória e no
+histórico. Loja inicial aleatória, progressão de raridades por rodada e mochila
+inicial exclusiva do Arthur. Inclui a Lança com penetração de armadura.
+Configurações de gráfico: temas escuro e claro, qualidade Baixa ou Normal e
+velocidade de batalha até 5x. Resumo do perfil, estatísticas e conquistas ainda
+usam exemplos; contas e histórico reais exigem a API local.
 
 Cadastro por usuário e senha, perfil com Arthur, jornadas vinculadas à conta no
 banco local, proteção ao trocar contas, ajustes nos botões e continuidade do
@@ -8,6 +15,16 @@ combate em segundo plano. Contas e banco continuam locais; GitHub Pages executa
 a versão de visitante.
 
 Jogo 2D em JavaScript, Phaser 3 e Vite, em formato vertical.
+O perfil agora tem uma prévia navegável com **Resumo, Conquistas, Histórico,
+Estatísticas e Conta**. Abra o perfil pela identificação no canto superior
+esquerdo; visitantes podem usar **Explorar prévia do perfil**, inclusive sem API.
+Para contas, **Histórico já usa dados reais do banco local**: jornadas concluídas,
+datas, resultado, modo, contadores e mochila da última batalha com reserva.
+Resultados pendentes têm fila própria no navegador e são reenviados sem duplicação.
+Resumo, Conquistas e Estatísticas ainda são exemplos, identificados na tela.
+Visitantes continuam com a prévia demonstrativa. Nome e data de criação usam a
+conta real quando autenticada. Consulte [o planejamento do perfil](docs/planejamento/perfil.md).
+
 Etapa atual: jornada contra bots, economia, organização e batalha automática.
 Há temas escuro e claro. Há rodadas de compras/batalha e oito receitas de
 fusão, com salvamento automático local da jornada.
@@ -80,6 +97,12 @@ O save guarda somente dados variáveis, sem imagens, e não é prova de resultad
 oficial para futuros modos online.
 
 O objetivo inicial é alcançar **10 vitórias antes de perder 5 vidas**.
+As janelas de vitória e fim de jornada mostram o **maior dano causado em um
+golpe** e o **total de dano recebido na jornada**. Contam perdas efetivas de vida
+e armadura após bloqueios/reduções, sem dano excedente sobre inimigos já mortos.
+O recebido inclui queimadura, sangramento e fadiga; cura não reduz o acumulado.
+Os contadores acompanham o save e continuam no infinito. Em jornadas antigas,
+o resumo informa quantas batalhas tiveram dano registrado a partir da atualização.
 Vitórias somam um ponto; derrotas e empates custam uma vida. A loja e a arena
 mostram o progresso. Cada batalha concluída processa suas fusões uma única vez.
 Na décima vitória, uma janela oferece **Terminar** ou **Continuar no modo infinito**.
@@ -100,12 +123,14 @@ Para criar Excalibur, cada Espada Grande precisa completar seu **Juramento: 2 ba
 equipada**, sem precisar do Cristal dourado nesse período. Depois, conecte espada
 e cristal e complete outra batalha para fundir. A receita mostra o contador entre
 os ingredientes. Cancelamentos e espadas na reserva não contam.
-O Peitoral do Bastião é **épico**, disponível a partir da rodada 6. A chance total
-de épicos de loja começa em **10% por oferta**, sobe 1 ponto percentual por rodada
-e chega ao teto de **25% na rodada 21**. Resultados exclusivos de fusão nunca são vendidos.
-Entre as rodadas 1 e 5, incomuns e raros ganham espaço a cada rodada. A partir da
-6ª, raros e épicos ganham 1 ponto percentual cada por rodada, reduzindo os comuns
-até o mínimo de 10%. A chance de cada raridade é dividida entre seus itens disponíveis.
+O Peitoral do Bastião é **épico**, disponível a partir da rodada 7. Épicos começam
+com **5% por oferta** e chegam a **15% na rodada 10**. Depois, ganham 1 ponto
+percentual por rodada até **25% na rodada 20**, reduzindo os comuns até 10%.
+Raros são difíceis nas rodadas 1–3 e ganham bastante espaço nas rodadas 4–6.
+A chance de cada raridade é dividida entre seus itens disponíveis.
+Resultados exclusivos de fusão nunca são vendidos. A **Mochila do Cavaleiro**
+é exclusiva do equipamento inicial do Arthur: mantém o bônus nas armaduras,
+mas não aparece na primeira loja, nas renovações ou nas próximas rodadas.
 
 Na vitória, **Ver mochila vencedora** abre uma visualização somente de consulta
 da formação usada na batalha final: posições, rotações e ingredientes são
@@ -136,6 +161,14 @@ total), com compras reais, 10 vitórias e 5 vidas. Para outra bateria de semente
 `npm run simulate:balance -- 300 1`. Consulte [o relatório atual](reports/balance-current.md)
 para resultados, limites do método e comparação com a IA anterior.
 
+A **Lança** é uma arma geral comprada diretamente na loja por **5 ouros**, sem
+receita, de raridade Rara. Ocupa **1×4 espaços**, com rotação, e tem **5 de dano**,
+**90% de precisão**, **2 de estamina**, **3,5 s de recarga** e **3% de chance crítica**
+com +50% de dano. Sua **penetração de armadura de 30%** divide o dano após bloqueios
+e reduções: essa parte atinge a vida diretamente; o restante passa pela armadura.
+Sem armadura, o dano total continua igual. Por exemplo, um acerto normal sem bloqueio
+contra armadura suficiente causa 1,5 à vida e 3,5 à armadura.
+
 ## Economia
 
 ### Raridade e ofertas
@@ -147,16 +180,27 @@ Vampírico; os três continuam exclusivos de fusão. Nenhum item atual é Lendá
 A classificação considera poder, versatilidade e acesso às receitas, sem
 adicionar atributos de combate ou mudar preços.
 
-| Rodadas | Comum | Incomum | Raro |
-| --- | ---: | ---: | ---: |
-| 1–2 | 70% | 25% | 5% |
-| 3–5 | 55% | 30% | 15% |
-| 6–11 | 40% | 35% | 25% |
+| Rodada | Comum | Incomum | Raro | Épico |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 80% | 19% | 1% | 0% |
+| 2 | 77% | 21% | 2% | 0% |
+| 3 | 74% | 23% | 3% | 0% |
+| 4 | 50% | 30% | 20% | 0% |
+| 5 | 45% | 30% | 25% | 0% |
+| 6 | 40% | 30% | 30% | 0% |
+| 7 | 35% | 30% | 30% | 5% |
+| 8 | 30% | 30% | 32% | 8% |
+| 9 | 25% | 30% | 33% | 12% |
+| 10 | 20% | 30% | 35% | 15% |
+| 20+ | 10% | 30% | 35% | 25% |
 
 As chances são totais por raridade em cada oferta sorteada. Dentro de uma
 raridade, cada item comprável tem a mesma chance. Os resultados de fusão
-não entram no sorteio. A loja inicial mantém as seis ofertas garantidas;
-raridade vale ao renovar e ao entrar em novas rodadas. Fixar preserva a oferta,
+não entram no sorteio. **A primeira loja também sorteia suas seis ofertas**, sem
+lista fixa nem cobrança de renovação. Podem aparecer cópias do mesmo item.
+Raridade vale desde a primeira loja, ao renovar e nas novas rodadas. Categorias
+sem itens disponíveis para a classe têm suas chances redistribuídas.
+Fixar preserva a oferta,
 e o custo de renovação continua em 1 ouro. Jogador e bots usam o mesmo sorteio.
 
 Raridade aparece por nome e cor nos cartões da loja, catálogo, fichas e
@@ -781,7 +825,10 @@ após drop inválido e atalho sem duplicação depois de reiniciar a cena.
 - Navegação de ida e volta testada no Edge headless em 1440 × 900,
   390 × 844 e 844 × 390, incluindo redimensionamento e toque emulado.
 - Nenhum erro de execução ou recurso ausente nesses testes.
-- A validação móvel foi emulada; ainda falta testar em aparelhos físicos.
+- A validação móvel automatizada foi emulada. Em 23/11/2026, o responsável pelo
+  projeto relatou que um amigo já joga pelo GitHub Pages em um celular real e
+  está se divertindo. Isso confirma uso real nesse aparelho; modelo, sistema e
+  navegador não foram informados, e a cobertura de outros aparelhos segue em aberto.
 
 O jogo usa o Phaser core com as fábricas necessárias, em um arquivo separado
 para cache. O JavaScript caiu de 1,29 MB para cerca de 748 kB minificados

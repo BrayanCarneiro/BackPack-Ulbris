@@ -4,6 +4,7 @@ export { encodeRun, decodeRun } from './runCodec.js';
 export const SAVE_KEY = 'ulbris.current-run';
 let runOwner = null;
 let synchronizer = null;
+let historySynchronizer = null;
 const sessionOwners = new WeakMap();
 export const getRunOwner = () => runOwner;
 export function bindRunSession(session, owner = runOwner) {
@@ -12,12 +13,15 @@ export function bindRunSession(session, owner = runOwner) {
 }
 function ownedRun(raw) {
   const saved = decodeRun(raw);
+  if (saved.phase === 'completed') return { status: 'empty' };
   if (Object.hasOwn(saved, 'ownerId') && saved.ownerId !== runOwner) return { status: 'empty' };
   bindRunSession(saved.session);
   return { status: 'ok', ...saved };
 }
 const subscribers = new Set();
 export const getRunSync = () => synchronizer;
+export const getHistorySync = () => historySynchronizer;
+export function setHistorySync(sync) { historySynchronizer?.dispose(); historySynchronizer = sync; }
 export const getRunStatus = () => synchronizer?.state() ?? null;
 export function subscribeRunStatus(callback) { subscribers.add(callback); return () => subscribers.delete(callback); }
 export function notifyRunStatus() { for (const callback of subscribers) callback(getRunStatus()); }
@@ -27,7 +31,10 @@ export function setRunOwner(id = null) {
   if (id !== null && (typeof id !== 'string' || !/^[a-zA-Z0-9-]{1,100}$/.test(id))) {
     throw new Error('Conta inválida.');
   }
-  if (runOwner !== id) { synchronizer?.dispose(); synchronizer = null; }
+  if (runOwner !== id) {
+    synchronizer?.dispose(); synchronizer = null;
+    historySynchronizer?.dispose(); historySynchronizer = null;
+  }
   runOwner = id;
 }
 export const runSaveKey = () => runOwner ? `${SAVE_KEY}.${runOwner}` : SAVE_KEY;
@@ -61,6 +68,10 @@ export function saveRun(session, phase = 'shop') {
 export function clearRun(session) {
   try {
     if (session && !bindRunSession(session)) return false;
+    if (session?.campaign && session.runResult && runOwner && historySynchronizer) {
+      session.completedAt ??= Date.now();
+      if (!historySynchronizer.enqueue(encodeRun(session, 'completed', runOwner))) return false;
+    }
     if (synchronizer) return synchronizer.write(null);
     globalThis.localStorage.removeItem(runSaveKey()); return true;
   }

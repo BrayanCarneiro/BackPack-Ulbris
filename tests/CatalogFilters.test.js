@@ -7,12 +7,12 @@ test('tipo agrupa armaduras antes de armas e separa cristais com defesa das peç
   assert.equal(getCatalogType(allItems.find(item => item.id === 'armored-crystal')), 'crystal');
   assert.equal(getCatalogType(allItems.find(item => item.id === 'iron-shield')), 'armor');
   const result = filterCatalog(allItems);
-  assert.equal(result.length, 41);
+  assert.equal(result.length, 42);
   assert.ok(result.slice(0, 9).every(item => getCatalogType(item) === 'armor'));
-  assert.ok(result.slice(9, 19).every(item => getCatalogType(item) === 'weapon'));
+  assert.ok(result.slice(9, 20).every(item => getCatalogType(item) === 'weapon'));
   const counts = Object.fromEntries(['armor', 'weapon', 'potion', 'stone', 'crystal', 'bag', 'material']
     .map(type => [type, filterCatalog(allItems, { type }).length]));
-  assert.deepEqual(counts, { armor: 9, weapon: 10, potion: 4, stone: 5, crystal: 8, bag: 4, material: 1 });
+  assert.deepEqual(counts, { armor: 9, weapon: 11, potion: 4, stone: 5, crystal: 8, bag: 4, material: 1 });
 });
 
 test('tipo e raridade combinam, incluindo resultados de fusão e categoria sem itens', () => {
@@ -34,8 +34,8 @@ test('ordenação por raridade vai de comum a lendário sem alterar a coleção 
   const result = filterCatalog(allItems, { sort: 'rarity' });
   assert.ok(result.slice(0, 8).every(item => item.rarity === 'common'));
   assert.ok(result.slice(8, 19).every(item => item.rarity === 'uncommon'));
-  assert.ok(result.slice(19, 36).every(item => item.rarity === 'rare'));
-  assert.ok(result.slice(36, 40).every(item => item.rarity === 'epic'));
-  assert.equal(result[40].rarity, 'legendary');
+  assert.ok(result.slice(19, 37).every(item => item.rarity === 'rare'));
+  assert.ok(result.slice(37, 41).every(item => item.rarity === 'epic'));
+  assert.equal(result[41].rarity, 'legendary');
   assert.deepEqual(allItems, before);
 });

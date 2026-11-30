@@ -1,3 +1,4 @@
+import { setShopOffers } from './helpers/shopOffers.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import ShoppingSession from '../src/systems/ShoppingSession.js';
@@ -5,6 +6,7 @@ import { shopCatalog } from '../src/data/shopCatalog.js';
 
 test('compras cobram preços e aceitam cópias disponíveis sem alterar catálogo ou outras partidas', () => {
   const session = new ShoppingSession();
+  setShopOffers(session);
   session.gold = session.catalog.reduce((sum, item) => sum + item.price * 2, 0);
   session.offers = session.catalog.flatMap(item => Array.from({ length: 2 }, () => ({ id: item.id, sold: false, locked: false })));
   const original = JSON.stringify(shopCatalog);
@@ -30,6 +32,7 @@ test('compras cobram preços e aceitam cópias disponíveis sem alterar catálog
 
 function recipeSession() {
   const session = new ShoppingSession();
+  setShopOffers(session);
   session.gold = 100;
   session.offers = shopCatalog.flatMap(item => Array.from({ length: 3 }, () => ({ id: item.id, sold: false, locked: false })));
   for (const id of ['traveler-bag', 'sword', 'refined-iron']) session.buy(id);
@@ -118,6 +121,7 @@ test('dois ferros não consomem a mesma espada e receitas repetidas fundem pares
 
 test('conclusão exige mochila e equipamento posicionados e mantém os itens da reserva', () => {
   const session = new ShoppingSession();
+  setShopOffers(session);
   assert.ok(session.getCompletionError());
   session.buy('traveler-bag');
   session.buy('sword');

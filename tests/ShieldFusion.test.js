@@ -1,3 +1,4 @@
+import { setShopOffers } from './helpers/shopOffers.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import ShoppingSession from '../src/systems/ShoppingSession.js';
@@ -7,6 +8,7 @@ import { getItemDetails } from '../src/utils/itemDetails.js';
 
 function shieldSession() {
   const session = new ShoppingSession();
+  setShopOffers(session);
   for (const id of ['traveler-bag', 'shield', 'refined-iron']) assert.equal(session.buy(id), null);
   session.board.move('bag', 'traveler-bag', 0, 0);
   session.board.move('item', 'shield', 0, 0);
@@ -22,6 +24,7 @@ test('Escudo de ferro é geral e consultável, mas só pode ser obtido por fusã
     assert.ok(getItemDetails(id).recipes.some(recipe => recipe.result === 'iron-shield'));
   }
   const session = new ShoppingSession();
+  setShopOffers(session);
   assert.ok(session.buy('iron-shield'));
   for (let i = 0; i < 40; i++) {
     session.refreshOffers();

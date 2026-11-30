@@ -31,6 +31,10 @@ export const combatItems = {
     damage: 1.8, accuracy: 0.88, staminaCost: 1.2, cooldown: 2,
     criticalChance: 0.03, criticalMultiplier: 1.5, extraAttackChance: 0.1,
   },
+  spear: {
+    damage: 5, accuracy: 0.9, staminaCost: 2, cooldown: 3.5, armorPenetration: 0.3,
+    criticalChance: 0.03, criticalMultiplier: 1.5,
+  },
   'quick-daggers': {
     damage: 1, accuracy: 0.95, staminaCost: 0.4, cooldown: 1.3,
     criticalChance: 0.08, criticalMultiplier: 1.5,

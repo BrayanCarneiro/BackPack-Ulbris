@@ -83,11 +83,11 @@ test('a batalha que cria a Espada Grande não conta como batalha equipada com el
   assert.equal(sword.oathBattles, 1);
 });
 
-test('Bastião é épico, começa com 10% na rodada 6 e fica mais frequente nas próximas rodadas', () => {
+test('Bastião é épico, começa com 5% na rodada 7 e fica mais frequente nas próximas rodadas', () => {
   const catalog = getShopCatalog('arthur');
   assert.equal(getItemRarity('bastion-chestplate').id, 'epic');
-  for (const round of [1, 3, 5]) assert.equal(getShopDistribution(catalog, round).some(entry => entry.item.id === 'bastion-chestplate'), false);
-  for (const [round, chance] of [[6, 0.1], [10, 0.14], [1000, 0.25]]) {
+  for (const round of [1, 3, 5, 6]) assert.equal(getShopDistribution(catalog, round).some(entry => entry.item.id === 'bastion-chestplate'), false);
+  for (const [round, chance] of [[7, 0.05], [10, 0.15], [1000, 0.25]]) {
     const distribution = getShopDistribution(catalog, round);
     const bastion = distribution.find(entry => entry.item.id === 'bastion-chestplate');
     assert.ok(Math.abs(bastion.chance - chance) < 1e-12);
@@ -95,11 +95,11 @@ test('Bastião é épico, começa com 10% na rodada 6 e fica mais frequente nas 
   }
   assert.equal(getShopDistribution(getShopCatalog(null), 10).some(entry => entry.item.id === 'bastion-chestplate'), false);
   const session = new ShoppingSession({ classId: 'arthur', random: seededRandom(88182) });
-  session.round = 6;
+  session.round = 7;
   let seen = 0;
   for (let i = 0; i < 2000; i++) {
     session.refreshOffers();
     seen += session.offers.filter(offer => offer.id === 'bastion-chestplate').length;
   }
-  assert.ok(seen > 1080 && seen < 1320, `Esperados cerca de 1200 Bastiões em 12000 ofertas; encontrados ${seen}`);
+  assert.ok(seen > 500 && seen < 700, `Esperados cerca de 600 Bastiões em 12000 ofertas; encontrados ${seen}`);
 });

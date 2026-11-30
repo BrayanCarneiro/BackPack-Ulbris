@@ -1,5 +1,6 @@
-import { setRunOwner, getRunSync, setRunSync, notifyRunStatus } from '../systems/RunSave.js';
+import { setRunOwner, getRunSync, setRunSync, notifyRunStatus, getHistorySync, setHistorySync } from '../systems/RunSave.js';
 import RunSync from '../systems/RunSync.js';
+import JourneyHistorySync from '../systems/JourneyHistorySync.js';
 
 let state = { user: null, available: false };
 let startup;
@@ -8,6 +9,12 @@ const subscribers = new Set();
 async function update(user, available = true) {
   setRunOwner(user?.id ?? null);
   if (user) {
+    if (getHistorySync()?.owner !== user.id) {
+      setHistorySync(new JourneyHistorySync({ owner: user.id,
+        request: raw => request('../history', { raw }, { headers: { 'X-Run-Owner': user.id } }),
+      }));
+    }
+    void getHistorySync().flush();
     let sync = getRunSync();
     if (!sync || sync.owner !== user.id) {
       sync = new RunSync({ owner: user.id,
@@ -58,5 +65,21 @@ export const account = {
   async refresh(timeoutMs) { const data = await request('session', undefined, { timeoutMs }); return update(data.user); },
   async login(username, password) { const data = await request('login', { username, password }); return update(data.user); },
   async register(username, password) { const data = await request('register', { username, password }); return update(data.user); },
-  async logout() { await getRunSync()?.flush(); await request('logout', {}); return update(null); },
+  async history(offset = 0) {
+    const owner = state.user?.id;
+    if (!owner) throw new Error('Entre na sua conta para consultar o histórico.');
+    const sync = getHistorySync();
+    await sync?.flush();
+    const result = await request(`../history?offset=${offset}`, undefined, { headers: { 'X-Run-Owner': owner } });
+    if (state.user?.id !== owner) throw new Error('A conta mudou. Abra o perfil novamente.');
+    return { ...result, pending: sync?.state() };
+  },
+  async historyDetail(id) {
+    const owner = state.user?.id;
+    if (!owner) throw new Error('Entre na sua conta para consultar o histórico.');
+    const result = await request(`../history/${encodeURIComponent(id)}`, undefined, { headers: { 'X-Run-Owner': owner } });
+    if (state.user?.id !== owner) throw new Error('A conta mudou. Abra o perfil novamente.');
+    return result;
+  },
+  async logout() { await getHistorySync()?.flush(); await getRunSync()?.flush(); await request('logout', {}); return update(null); },
 };

@@ -39,6 +39,7 @@ Prévia: `docs/art/items/items-arthur-preview.png`.
 
 - Classe: Cavaleiro.
 - Equipamento inicial: Arthur já começa com ela equipada.
+- Aquisição exclusiva inicial: não é vendida na loja nem sorteada ao renovar.
 - Aparência: Levemente cinza, menos acinzentada que a mochila de reforço, com uma borda mais escura.
 - Passiva: Armaduras dentro da mochila têm 10% a mais de eficácia.
 - Status: Implementado no jogo, com arte no atlas exclusivo do Arthur.

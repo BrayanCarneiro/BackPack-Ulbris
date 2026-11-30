@@ -1,3 +1,4 @@
+import { setShopOffers } from './helpers/shopOffers.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import Combat from '../src/systems/Combat.js';
@@ -340,6 +341,7 @@ test('cada golpe da espada de ferro pode ativar um ferro vizinho', () => {
 
 test('espada obtida por fusão já entra na próxima batalha com os novos atributos', () => {
   const session = new ShoppingSession();
+  setShopOffers(session);
   for (const id of ['traveler-bag', 'sword', 'refined-iron']) session.buy(id);
   session.board.move('bag', 'traveler-bag', 0, 0);
   session.board.move('item', 'sword', 0, 0);

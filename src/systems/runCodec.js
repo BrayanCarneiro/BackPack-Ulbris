@@ -58,7 +58,7 @@ function unpackBoard(data, classId) {
 }
 
 export function encodeRun(session, phase = 'shop', ownerId) {
-  check(['shop', 'battle', 'victory'].includes(phase));
+  check(['shop', 'battle', 'victory', 'completed'].includes(phase));
   check(phase === 'battle'
     ? session.pendingFusions !== null && !session.runResult
     : session.pendingFusions === null);
@@ -67,7 +67,9 @@ export function encodeRun(session, phase = 'shop', ownerId) {
     state: { ...Object.fromEntries(counters.map(key => [key, session[key]])),
       classId: session.classId, endless: session.endless, runResult: session.runResult,
       purchaseCounts: [...session.purchaseCounts], offers: session.offers,
-      board: packBoard(session.board), winningBoard: packBoard(session.winningBoard) } });
+      runId: session.runId, startedAt: session.startedAt, completedAt: session.completedAt,
+      damageStats: session.damageStats,
+      board: packBoard(session.board), winningBoard: packBoard(session.winningBoard), finalBoard: packBoard(session.finalBoard) } });
   check(raw.length <= MAX_SIZE);
   return raw;
 }
@@ -78,24 +80,47 @@ export function decodeRun(raw) {
   check(data?.format === FORMAT && data.rules === RULES && Number.isFinite(data.savedAt));
   check(!Object.hasOwn(data, 'ownerId') || data.ownerId === null
     || (typeof data.ownerId === 'string' && /^[a-zA-Z0-9-]{1,100}$/.test(data.ownerId)));
-  check(['shop', 'battle', 'victory'].includes(data.phase));
+  check(['shop', 'battle', 'victory', 'completed'].includes(data.phase));
   const state = data.state;
   check(state && characters.some(character => character.id === state.classId));
-  check(counters.every(key => integer(state[key])) && state.round >= 1 && state.lives > 0 && state.lives <= 5);
+  const completed = data.phase === 'completed';
+  check(counters.every(key => integer(state[key])) && state.round >= 1 && state.lives >= (completed ? 0 : 1) && state.lives <= 5);
   check(state.opponentSeed < 32 && typeof state.endless === 'boolean');
-  check(data.phase === 'victory'
+  check(completed ? ((state.runResult === 'victory' && state.wins === 10 && !state.endless && state.lives > 0)
+      || (state.runResult === 'defeat' && state.lives === 0 && (!state.endless || state.wins >= 10)))
+    : data.phase === 'victory'
     ? state.runResult === 'victory' && state.wins === 10 && !state.endless
     : state.runResult === null && (state.endless ? state.wins >= 10 : state.wins < 10));
   const session = new ShoppingSession({ classId: state.classId, opponentSeed: state.opponentSeed });
+  check(state.runId === undefined || (typeof state.runId === 'string' && /^[a-zA-Z0-9-]{1,100}$/.test(state.runId)));
+  check(state.startedAt === undefined || state.startedAt === null || (integer(state.startedAt) && state.startedAt > 0));
+  check(state.completedAt === undefined || state.completedAt === null || (integer(state.completedAt) && state.completedAt > 0));
+  session.runId = state.runId ?? `legacy-${state.opponentSeed}-${data.savedAt}`;
+  session.startedAt = state.startedAt ?? null;
+  session.completedAt = state.completedAt ?? null;
+  if (state.damageStats !== undefined) {
+    const stats = state.damageStats;
+    check(stats && integer(stats.battles) && stats.battles <= state.wins + state.losses + state.draws
+      && ['maxHitDamage', 'damageReceived'].every(key => Number.isFinite(stats[key]) && stats[key] >= 0 && stats[key] <= Number.MAX_SAFE_INTEGER));
+    session.damageStats = { maxHitDamage: stats.maxHitDamage, damageReceived: stats.damageReceived, battles: stats.battles };
+  }
+  if (completed) {
+    check(state.runId && session.completedAt && (!session.startedAt || session.completedAt >= session.startedAt));
+    check(state.losses + state.draws === 5 - state.lives && state.round === state.wins + state.losses + state.draws);
+  }
   check(Array.isArray(state.offers) && state.offers.length === 6);
-  check(state.offers.every(offer => offer && session.catalog.some(item => item.id === offer.id)
+  check(state.offers.every(offer => offer && (session.catalog.some(item => item.id === offer.id)
+    || (state.classId === 'arthur' && offer.id === 'knight-bag'))
     && typeof offer.sold === 'boolean' && typeof offer.locked === 'boolean'));
   check(Array.isArray(state.purchaseCounts) && state.purchaseCounts.length <= allItems.length);
   check(state.purchaseCounts.every(pair => Array.isArray(pair) && pair.length === 2
     && allItems.some(item => item.id === pair[0]) && integer(pair[1])));
   check(new Set(state.purchaseCounts.map(pair => pair[0])).size === state.purchaseCounts.length);
   for (const key of [...counters, 'endless', 'runResult']) session[key] = state[key];
-  session.offers = state.offers.map(({ id, sold, locked }) => ({ id, sold, locked }));
+  // Old saves may contain a now starter-only bag offer. Preserve the run and
+  // purchased bags, replacing that shop slot with an ordinary traveler bag.
+  session.offers = state.offers.map(({ id, sold, locked }) => id === 'knight-bag'
+    ? { id: 'traveler-bag', sold, locked: false } : { id, sold, locked });
   session.purchaseCounts = new Map(state.purchaseCounts);
   session.board = unpackBoard(state.board, state.classId);
   for (const piece of [...session.board.bags, ...session.board.items]) {
@@ -105,6 +130,8 @@ export function decodeRun(raw) {
       && (session.purchaseCounts.get(base) ?? 0) >= count);
   }
   session.winningBoard = state.winningBoard ? unpackBoard(state.winningBoard, state.classId) : null;
+  session.finalBoard = state.finalBoard ? unpackBoard(state.finalBoard, state.classId) : session.winningBoard;
+  if (completed) check(session.finalBoard);
   check(data.phase !== 'victory' || session.winningBoard);
   if (data.phase === 'battle') check(session.getCompletionError() === null);
   return { session, phase: data.phase, savedAt: data.savedAt,

@@ -8,6 +8,11 @@ com recuperação em outros navegadores que acessem o mesmo servidor. A publica�
 as conquistas, o PvP e o ranking continuam pendentes.
 Steam e Electron ficam fora do foco desta fase.
 
+**Atualização em 30/11/2026:** histórico de jornadas concluídas implementado no
+SQLite local, com resultado, datas, formação final e fila de reenvio por conta.
+A aba Histórico consulta dados reais. Resumo, estatísticas e conquistas ainda
+são demonstrativos. Consulte [o estado do perfil](perfil.md).
+
 ## Objetivo combinado
 
 Permitir que cada jogador entre com sua conta e tenha um perfil próprio, com nome,
@@ -35,7 +40,8 @@ Não há recuperação de senha nesta entrega.
 
 **Já implementado:** jornada ativa no banco local, incluindo loja, inventário,
 reserva, posições, rotações, Juramento, ofertas fixadas e modo infinito.
-Histórico, estatísticas e mochilas de jornadas anteriores ainda são próximos passos.
+Histórico e formação final passaram a ser registrados para novas conclusões de
+jornada. Estatísticas agregadas e conquistas reais ainda são próximos passos.
 
 - Salvar e continuar uma jornada na própria conta.
 - Guardar rodada, vidas, ouro, classe, inventário, reserva, posições e rotações.

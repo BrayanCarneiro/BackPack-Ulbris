@@ -1,3 +1,4 @@
+import { setShopOffers } from './helpers/shopOffers.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import ShoppingSession from '../src/systems/ShoppingSession.js';
@@ -7,6 +8,7 @@ import { SAVE_KEY, encodeRun, decodeRun, loadRun, autoSave, saveRun, clearRun, s
 
 function prepared() {
   const session = new ShoppingSession({ classId: 'arthur', opponentSeed: 7 });
+  setShopOffers(session);
   session.buy('sword');
   session.buy('refined-iron');
   session.board.move('item', 'sword', 0, 0);
@@ -15,6 +17,18 @@ function prepared() {
   session.board.store('item', 'refined-iron', 1);
   return session;
 }
+
+test('save antigo com mochila do Cavaleiro na loja preserva jornada e equipamento inicial', () => {
+  const original = prepared();
+  const data = JSON.parse(encodeRun(original));
+  data.state.offers[2] = { id: 'knight-bag', sold: false, locked: true };
+  const restored = decodeRun(JSON.stringify(data)).session;
+  assert.deepEqual(restored.offers[2], { id: 'traveler-bag', sold: false, locked: false });
+  assert.equal(restored.gold, original.gold);
+  assert.equal(restored.board.bags[0].catalogId, 'knight-bag');
+  assert.equal(restored.board.bags[0].startingEquipment, true);
+  assert.equal(restored.board.items.length, original.board.items.length);
+});
 
 test('retoma compras, posições, giros, reserva e adversários com objetos funcionais', () => {
   const original = prepared();

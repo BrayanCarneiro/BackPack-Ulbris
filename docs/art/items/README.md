@@ -180,3 +180,19 @@ Para exportar novamente: `node scripts/prepare-item-art.mjs oath-ring commander-
 Com o Vite aberto, `node scripts/smoke-arthur-items.mjs` verifica artes, fichas,
 receitas, mochila inicial, brilho de Excalibur e tela móvel. Use `--png` para
 verificar o carregamento alternativo. As capturas ficam nesta pasta como `arthur-*.png`.
+
+## Lança
+
+A Lança (`spear`) é um item geral de raridade **Rara**, comprado diretamente na
+loja, sem receita, com formato 1×4 e rotação. Arte geométrica medieval com ponta
+de aço facetado e haste de madeira escura, gerada com a ferramenta integrada
+`image_gen` e fundo transparente.
+
+Original: `docs/art/items/spear-source.png`.
+Prompt completo e ferramenta: `docs/art/items/spear-prompt.txt`.
+Exports: `public/assets/items/spear.png` e `spear.webp`, incluídos no atlas geral.
+O modo de qualidade Baixa mantém a representação em blocos.
+
+A lança recebeu haste e ponta mais largas para melhorar a leitura na tela.
+Edição com `image_gen`, prompt em `spear-thicker-prompt.txt`; o original anterior
+foi preservado em `spear-v1-source.png`. O tamanho de jogo continua 1×4.

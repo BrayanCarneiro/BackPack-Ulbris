@@ -1,5 +1,6 @@
 // Source-art registry for export scripts. Runtime images use itemAtlases frames.
 export const itemArt = {
+  spear: { key: 'item-art-spear', file: 'spear' },
   ...Object.fromEntries(['oath-ring', 'commander-helmet', 'knight-bag', 'bastion-chestplate', 'bloody-sword', 'knight-greatsword', 'excalibur']
     .map(id => [id, { key: `item-art-${id}`, file: id }])),
   'golden-crystal': { key: 'item-art-golden-crystal', file: 'golden-crystal' },

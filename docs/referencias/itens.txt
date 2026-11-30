@@ -43,6 +43,30 @@
   ],
   "armas": [
     {
+      "nome": "Lança",
+      "classe": "G",
+      "id": "spear",
+      "implementado": true,
+      "preco": 5,
+      "venda": 2,
+      "tamanho": "1x4",
+      "raridade": "Raro",
+      "status": {
+        "dano": 5,
+        "precisao": "90%",
+        "custo_estamina": 2,
+        "recarga_segundos": 3.5,
+        "chance_critica": "3%",
+        "dano_critico_adicional": "50%",
+        "penetracao_armadura": "30%"
+      },
+      "efeitos": [
+        "Após bloqueios e reduções de dano, 30% do dano ignora a armadura e atinge diretamente a vida. O restante é absorvido normalmente; não causa dano adicional.",
+        "Comprada diretamente na loja, sem receita. Ocupa quatro espaços em linha e pode girar."
+      ],
+      "receitas": []
+    },
+    {
       "nome": "Espada de treino",
       "classe": "G",
       "status": {

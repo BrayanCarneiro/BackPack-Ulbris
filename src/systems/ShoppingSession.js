@@ -9,6 +9,7 @@ import { getShopDistribution, rollShopItem } from '../data/itemRarities.js';
 import { cloneData } from '../utils/cloneData.js';
 import { difficultyForRun } from '../data/difficulty.js';
 import { oathRules, oathProgress } from '../data/oathRules.js';
+import { createId } from '../utils/createId.js';
 
 export default class ShoppingSession {
   constructor({ random = Math.random, classId = null, campaign = true, opponentSeed = Math.floor(Math.random() * 32) } = {}) {
@@ -26,6 +27,11 @@ export default class ShoppingSession {
     this.endless = false;
     this.endlessBattles = 0;
     this.winningBoard = null;
+    this.finalBoard = null;
+    this.runId = createId();
+    this.startedAt = Date.now();
+    this.completedAt = null;
+    this.damageStats = { maxHitDamage: 0, damageReceived: 0, battles: 0 };
     this.random = random;
     this.classId = classId;
     this.campaign = campaign;
@@ -37,8 +43,8 @@ export default class ShoppingSession {
       this.purchaseCounts.set(bag.id, 1);
     }
     this.gold = economy.startingGold;
-    this.offers = ['traveler-bag', 'sword', 'shield', 'potion', 'refined-iron', 'long-bag']
-      .map(id => ({ id, sold: false, locked: false }));
+    this.offers = Array.from({ length: 6 }, () => ({ locked: false, sold: false }));
+    this.refreshOffers();
   }
 
   owns(id) {
@@ -126,12 +132,19 @@ export default class ShoppingSession {
     return true;
   }
 
-  finishBattle(result) {
+  finishBattle(result, statistics) {
     if (this.runResult || !['victory', 'defeat', 'draw'].includes(result) || this.pendingFusions === null) return null;
-    if (this.campaign && !this.endless && result === 'victory' && this.wins + 1 >= runRules.targetWins) {
+    if (statistics) {
+      this.damageStats.maxHitDamage = Math.max(this.damageStats.maxHitDamage, statistics.maxHitDamage);
+      this.damageStats.damageReceived = Math.round((this.damageStats.damageReceived + statistics.damageReceived) * 1e6) / 1e6;
+      this.damageStats.battles++;
+    }
+    const conquered = this.campaign && !this.endless && result === 'victory' && this.wins + 1 >= runRules.targetWins;
+    if (conquered || (this.campaign && result !== 'victory' && this.lives === 1)) {
       // Preserve what fought, before post-battle fusions transform or consume it.
-      this.winningBoard = cloneData({ ...(this.classId ? { classId: this.classId } : {}), columns: this.board.columns, rows: this.board.rows,
+      this.finalBoard = cloneData({ ...(this.classId ? { classId: this.classId } : {}), columns: this.board.columns, rows: this.board.rows,
         bags: this.board.bags, items: this.board.items });
+      if (conquered) this.winningBoard = cloneData(this.finalBoard);
     }
     for (const id of this.pendingOathIds) {
       const sword = this.board.items.find(item => item.id === id && catalogId(item) === oathRules.sword);

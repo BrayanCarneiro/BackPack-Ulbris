@@ -28,6 +28,8 @@ test('sete itens exclusivos; Arthur começa com mochila equipada sem gastar ouro
   assert.ok(arthur.catalog.some(item => item.id === 'oath-ring'));
   assert.ok(arthur.catalog.some(item => item.id === 'bastion-chestplate'));
   assert.ok(!arthur.catalog.some(item => item.id === 'excalibur'));
+  assert.ok(!arthur.catalog.some(item => item.id === 'knight-bag'));
+  assert.equal(allItems.find(item => item.id === 'knight-bag').acquisition, 'starting');
   assert.equal(arthur.gold, other.gold);
   assert.equal(other.board.bags.length, 0);
   assert.equal(arthur.board.bags[0].catalogId, 'knight-bag');

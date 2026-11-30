@@ -86,9 +86,11 @@ test('rival é estável ao consultar novamente, isolado por jornada e por cópia
   assert.throws(() => createOpponent(1, -1), RangeError);
 });
 
-test('comprador avançado usa receita real na primeira loja; iniciante mantém conjunto básico', () => {
+test('comprador avançado usa receita real quando oferecida; iniciante mantém conjunto básico', () => {
   const expert = new ShoppingSession({ random: seededRandom(9), opponentSeed: 0 });
   const beginner = new ShoppingSession({ random: seededRandom(9), opponentSeed: 0 });
+  for (const session of [expert, beginner]) session.offers = ['traveler-bag', 'sword', 'shield', 'potion', 'refined-iron', 'long-bag']
+    .map(id => ({ id, sold: false, locked: false }));
   shopAutomatically(expert, { skill: 'expert' });
   shopAutomatically(beginner, { skill: 'beginner' });
   assert.equal(expert.beginBattle(), true);

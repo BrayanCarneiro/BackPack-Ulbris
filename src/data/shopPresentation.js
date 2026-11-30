@@ -12,6 +12,7 @@ const summaries = {
   'long-bag': 'Espaço extra e +1 estamina.',
   pouch: 'Espaço extra e +1,2 armadura.',
   sword: 'Ataques com chance de repetir.',
+  spear: '30% do dano ignora a armadura.',
   shield: 'Armadura e chance de bloqueio.',
   potion: 'Recupera vida quando ela cai.',
   'refined-iron': 'Melhora equipamentos por fusão.',

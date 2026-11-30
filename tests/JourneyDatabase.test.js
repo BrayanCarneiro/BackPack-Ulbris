@@ -1,3 +1,4 @@
+import { setShopOffers } from './helpers/shopOffers.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
@@ -30,6 +31,7 @@ async function app(t, options = {}) {
 }
 function prepared() {
   const session = new ShoppingSession({ classId: 'arthur', opponentSeed: 7 });
+  setShopOffers(session);
   session.buy('sword'); session.buy('refined-iron'); session.toggleOfferLock(5);
   session.board.move('item', 'sword', 0, 0); session.board.store('item', 'refined-iron', 1);
   return encodeRun(session);

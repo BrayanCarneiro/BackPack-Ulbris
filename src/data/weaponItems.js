@@ -2,6 +2,7 @@ import { getItemRarity } from './itemRarities.js';
 
 // Shared weapons and their crafting ingredient.
 export const weaponItems = [
+  { id: 'spear', label: 'Lança', name: 'Lança', width: 1, height: 4, price: 5 },
   { id: 'quick-daggers', label: 'Adagas', name: 'Adagas rápida', width: 1, height: 2, price: 3 },
   { id: 'hatchet', label: 'Machadinha', name: 'Machadinha', width: 2, height: 2, price: 3,
     shapeName: 'de machadinha',

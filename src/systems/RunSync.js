@@ -1,4 +1,5 @@
 import { decodeRun } from './runCodec.js';
+import { createId } from '../utils/createId.js';
 
 const validRevision = value => Number.isSafeInteger(value) && value >= 0;
 const blocked = new Set(['conflict', 'auth', 'error']);
@@ -7,7 +8,7 @@ const blocked = new Set(['conflict', 'auth', 'error']);
 // page keeps its own durable outbox so two tabs cannot erase each other's draft.
 export default class RunSync {
   constructor({ owner, request, storage,
-    makeId = () => crypto.randomUUID(), notify = () => {}, retryMs = 3000 }) {
+    makeId = createId, notify = () => {}, retryMs = 3000 }) {
     this.owner = owner;
     this.request = request;
     this.storageOk = true;

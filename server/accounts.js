@@ -4,6 +4,7 @@ import { promisify } from 'node:util';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { decodeRun } from '../src/systems/runCodec.js';
+import { createJourneyHistory } from './journey-history.js';
 
 const derive = promisify(scrypt);
 const SESSION_MS = 7 * 24 * 60 * 60 * 1000;
@@ -51,6 +52,7 @@ export function createAccounts({ databasePath, now = Date.now, scryptCost = 1310
       operation_id = excluded.operation_id, updated_at = excluded.updated_at
     WHERE journeys.revision = excluded.revision - 1`);
   const attempts = new Map();
+  const history = createJourneyHistory(db);
   let inFlight = 0;
   let closed = false;
 
@@ -122,20 +124,35 @@ export function createAccounts({ databasePath, now = Date.now, scryptCost = 1310
 
   async function handle(req, res) {
     const path = req.url?.split('?')[0];
-    if (!path?.startsWith('/api/auth/') && path !== '/api/run') return false;
+    const historyPath = path === '/api/history' || path?.startsWith('/api/history/');
+    if (!path?.startsWith('/api/auth/') && path !== '/api/run' && !historyPath) return false;
     let reserved = false;
     try {
       if (closed) throw new AccountError(503, 'Contas temporariamente indisponíveis.');
       let journeyOwner;
-      if (path === '/api/run') {
+      if (path === '/api/run' || historyPath) {
         const token = sessionToken(req);
         journeyOwner = token ? getSession.get(tokenHash(token), now()) : null;
         if (!journeyOwner) throw new AccountError(401, 'Entre novamente para salvar sua jornada na conta.', 'session_expired');
         if (req.headers['x-run-owner'] !== journeyOwner.id) {
           throw new AccountError(409, 'A conta deste navegador mudou. Entre novamente antes de salvar.', 'account_changed');
         }
-        if (req.method === 'GET') {
+        if (req.method === 'GET' && path === '/api/run') {
           reply(res, 200, getJourney.get(journeyOwner.id) ?? { revision: 0, raw: null, operationId: null, updatedAt: null });
+          return true;
+        }
+        if (req.method === 'GET' && historyPath) {
+          if (path === '/api/history') {
+            const offset = Number(new URL(req.url, 'http://local').searchParams.get('offset') ?? 0);
+            if (!Number.isSafeInteger(offset) || offset < 0 || offset > 1000000) throw new AccountError(400, 'Página de histórico inválida.');
+            reply(res, 200, history.list(journeyOwner.id, offset));
+          } else {
+            const id = path.slice('/api/history/'.length);
+            if (!/^[a-zA-Z0-9-]{1,100}$/.test(id)) throw new AccountError(404, 'Jornada não encontrada.');
+            const record = history.detail(journeyOwner.id, id);
+            if (!record) throw new AccountError(404, 'Jornada não encontrada.');
+            reply(res, 200, record);
+          }
           return true;
         }
       }
@@ -151,6 +168,14 @@ export function createAccounts({ databasePath, now = Date.now, scryptCost = 1310
       if (req.headers.origin !== expectedOrigin || req.headers['sec-fetch-site'] === 'cross-site') {
         throw new AccountError(403, 'Requisição não permitida.');
       }
+      if (historyPath) {
+        if (path !== '/api/history') throw new AccountError(405, 'Método não permitido.');
+        rateLimit(`history:${journeyOwner.id}`, 60, 60000);
+        const data = await body(req, 8 * 1024 * 1024);
+        const result = history.save(journeyOwner.id, data.raw, now());
+        reply(res, result.created ? 201 : 200, result);
+        return true;
+      }
       if (path === '/api/run') {
         rateLimit(`run:${journeyOwner.id}`, 300, 60000);
         const data = await body(req, 8 * 1024 * 1024);
@@ -161,6 +186,7 @@ export function createAccounts({ databasePath, now = Date.now, scryptCost = 1310
         if (data.raw !== null) {
           try {
             const saved = decodeRun(data.raw);
+            if (saved.phase === 'completed') throw new Error('Completion belongs in history');
             if (Object.hasOwn(saved, 'ownerId') && saved.ownerId !== journeyOwner.id) throw new Error('Wrong journey owner');
           }
           catch { throw new AccountError(400, 'A jornada enviada está inválida ou incompatível.'); }
@@ -195,8 +221,9 @@ export function createAccounts({ databasePath, now = Date.now, scryptCost = 1310
       const username = typeof data.username === 'string' ? data.username.trim() : '';
       const password = data.password;
       if (!USERNAME.test(username)) throw new AccountError(400, 'Use de 3 a 24 letras, números ou _ no usuário.');
-      if (typeof password !== 'string' || password.length < 8 || password.length > 128) {
-        throw new AccountError(400, 'A senha precisa ter de 8 a 128 caracteres.');
+      const minimumPasswordLength = path === '/api/auth/register' ? 8 : 1;
+      if (typeof password !== 'string' || password.length < minimumPasswordLength || password.length > 128) {
+        throw new AccountError(400, `A senha precisa ter de ${minimumPasswordLength} a 128 caracteres.`);
       }
       const attemptKey = `user:${ip}:${username.toLowerCase()}`;
       rateLimit(attemptKey, 8);
