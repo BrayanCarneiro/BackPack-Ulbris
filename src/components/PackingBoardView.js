@@ -39,8 +39,7 @@ export default class PackingBoardView {
       this.reserve.expanded = !this.reserve.expanded;
       this.refresh();
     }, layout);
-    // Capture extra fingers over the whole screen, including shop buttons.
-    // Phaser keeps delivering drag events to the finger holding the piece.
+
     this.touchRotationZone = scene.add.zone(0, 0, scene.scale.width, scene.scale.height)
       .setOrigin(0).setDepth(1000).setInteractive();
     this.touchRotationZone.disableInteractive();
@@ -123,7 +122,7 @@ export default class PackingBoardView {
       if (pointer.wasTouch) this.touchRotationZone.setInteractive();
       this.selected = view;
       view.quarterTurns = 0;
-      // Close the drawer while taking a piece out, exposing the entire board.
+
       if (piece.x === null) this.reserve.expanded = false;
       this.refresh();
       object.setScale(1);
@@ -214,7 +213,7 @@ export default class PackingBoardView {
     if (bag || isLowQuality()) view.label.setColor('#25312e');
     if (view.art) {
       fitItemArt(view.art, shape, width - 8 * this.pieceScale, height - 8 * this.pieceScale);
-      // Equipped backpacks keep their usable grid visible; art appears in reserve and catalog.
+
       view.art.setVisible(!bag || view.piece.x === null);
       view.label.setVisible(Boolean(bag && view.piece.x !== null));
     }
@@ -327,7 +326,7 @@ export default class PackingBoardView {
     this.clearStarFeedback();
     const cells = new Map();
     for (const source of this.board.items) {
-      // Show both directions: placing a support, or placing a target on a support's star.
+
       for (const cell of [...getActiveStarCells(source, this.board.items), ...getActiveArthurStarCells(source, this.board)]) {
         if (source.id !== changedPiece.id && !getFootprintCells(changedPiece).some(slot =>
           changedPiece.x + slot.x === cell.x && changedPiece.y + slot.y === cell.y)) continue;
@@ -392,7 +391,7 @@ export default class PackingBoardView {
   }
 
   refresh() {
-    // New purchases join the existing board without resetting selection or the reserve.
+
     for (const [kind, pieces] of [['bag', this.board.bags], ['item', this.board.items]]) {
       for (const piece of pieces) {
         if (!this.views.some(view => view.kind === kind && view.piece.id === piece.id)) this.createPiece(kind, piece);
@@ -412,7 +411,7 @@ export default class PackingBoardView {
 
   refreshFusions() {
     this.fusionHighlights.clear();
-    // While dragging, the board still holds the old position. Do not advertise stale readiness.
+
     if (this.dragging) {
       this.onFusionStatus?.(null);
       return;

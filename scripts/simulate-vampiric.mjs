@@ -42,7 +42,6 @@ const enemyDefinitions = [
   ] },
 ];
 
-// Try only legal packings. Selection uses geometry and active stars, never fight outcomes.
 function placements(id) {
   const options = [];
   const seen = new Set();
@@ -117,7 +116,7 @@ function build(definition, seed) {
       catalogId: id, x: definition.fixedLayout[id][0], y: definition.fixedLayout[id][1], rotation: 0 }));
     best.score = synergy(best.board);
   }
-  // Use a stable inventory order, independent of layout search order.
+
   best.board.items.sort((a, b) => definition.ids.indexOf(a.catalogId) - definition.ids.indexOf(b.catalogId)
     || a.id.localeCompare(b.id));
   const validation = new PackingBoard(best.board);
@@ -142,7 +141,7 @@ const battles = [];
 for (let enemyIndex = 0; enemyIndex < opponents.length; enemyIndex++) {
   const opponent = opponents[enemyIndex];
   for (let index = 0; index < roundsPerOpponent; index++) {
-    // Independent seeds; swapping sides is balanced, without duplicating the same seed.
+
     const seed = 1000731010 + enemyIndex * 10000019 + index * 7919;
     const reverse = index % 2 === 1;
     const side = reverse ? 'enemy' : 'player';

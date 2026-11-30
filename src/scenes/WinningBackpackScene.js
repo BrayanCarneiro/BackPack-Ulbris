@@ -66,7 +66,7 @@ export default class WinningBackpackScene extends AssetScene {
     const graphics = this.add.graphics();
     this.add.rectangle(360, top + board.rows * cell / 2, board.columns * cell + 24, board.rows * cell + 24, theme.surface)
       .setStrokeStyle(1, theme.accent, 0.25);
-    // Put this layer above the panel created just after it.
+
     graphics.setDepth(1);
     for (let y = 0; y < board.rows; y++) for (let x = 0; x < board.columns; x++) {
       graphics.fillStyle(theme.surfaceInset).fillRoundedRect(left + x * cell + 1, top + y * cell + 1, cell - 2, cell - 2, 3);

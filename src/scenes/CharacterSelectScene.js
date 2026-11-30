@@ -45,7 +45,7 @@ export default class CharacterSelectScene extends AssetScene {
       if (isLowQuality()) this.cameras.main.setBackgroundColor(theme.background);
       else {
         const bg = this.add.image(width / 2, height / 2, character.background);
-        // Contain the wide scenery on phones; extend its dark sky above/below.
+
         this.cameras.main.setBackgroundColor('#101f24');
         const bgScale = wide ? Math.max(width / bg.width, height / bg.height) : Math.max(width / bg.width, 760 / bg.height);
         bg.setScale(bgScale);
@@ -141,7 +141,7 @@ export default class CharacterSelectScene extends AssetScene {
     const effect = text(y, character.passive.description, 23, theme.text);
     y += effect.height + 14;
     const detail = text(y, character.passive.detail, 18);
-    // Keep confirmation below the copy even on the narrowest desktop layout.
+
     const buttonY = wide ? Math.max(top + panelHeight - 48, detail.y + detail.height + 45) : 1120;
     const actualHeight = wide ? buttonY + 48 - top : Math.max(panelHeight, detail.y + detail.height + 24 - top);
     panel.fillStyle(theme.surface, 0.96).fillRoundedRect(left, top, panelWidth, actualHeight, 16)

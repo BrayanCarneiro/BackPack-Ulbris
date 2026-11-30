@@ -1,6 +1,5 @@
 import { decodeRun } from './runCodec.js';
 
-// Separate outbox: starting another run cannot erase an offline completion.
 export default class JourneyHistorySync {
   constructor({ owner, request, storage, retryMs = 3000 }) {
     Object.assign(this, { owner, request, storage, retryMs });

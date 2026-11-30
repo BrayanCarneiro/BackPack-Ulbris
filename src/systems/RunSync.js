@@ -4,8 +4,6 @@ import { createId } from '../utils/createId.js';
 const validRevision = value => Number.isSafeInteger(value) && value >= 0;
 const blocked = new Set(['conflict', 'auth', 'error']);
 
-// One controller per signed-in account. The database is authoritative; each
-// page keeps its own durable outbox so two tabs cannot erase each other's draft.
 export default class RunSync {
   constructor({ owner, request, storage,
     makeId = createId, notify = () => {}, retryMs = 3000 }) {
@@ -72,9 +70,9 @@ export default class RunSync {
           if (!data || (data.revision !== null && !validRevision(data.revision))) continue;
           if (data.raw !== null) decodeRun(data.raw);
           rows.push({ key, value, data });
-        } catch { /* Skip only the damaged entry; keep scanning other drafts. */ }
+        } catch {                                                                }
       }
-    } catch { /* A damaged draft never replaces a database save. */ }
+    } catch {                                                       }
     return rows;
   }
 
@@ -102,7 +100,7 @@ export default class RunSync {
       serverRaw: this.serverRaw, raw: this.raw, operation: this.operation, savedAt: Date.now() }));
     else {
       this.remove(this.outboxKey);
-      // Do not delete a draft that another still-open page has changed.
+
       for (const row of this.recovered) if (this.read(row.key) === row.value) this.remove(row.key);
       this.recovered = [];
     }
@@ -146,7 +144,7 @@ export default class RunSync {
         const remote = this.validateRemote(await this.request('GET'));
         if (this.disposed) return;
         if (useDatabase) {
-          // Preserve this page's draft before the user chooses the database copy.
+
           if (this.dirty && !this.put(`${this.key}.backup.${this.makeId()}`, JSON.stringify({
             raw: this.raw, revision: this.revision, savedAt: Date.now() }))) {
             this.signal('error'); return;

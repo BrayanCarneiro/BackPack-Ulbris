@@ -2,8 +2,6 @@ import { catalogId, getStarTargets, getAdjacentTargets } from './itemStars.js';
 import { itemRecipes } from '../data/itemRecipes.js';
 import { oathProgress } from '../data/oathRules.js';
 
-// Only recipe ingredients can connect the group; unrelated items and extra
-// copies of a color cannot bridge a gap between the four selected crystals.
 function getConnectedIngredients(items, target, recipe, anchor) {
   const required = new Map();
   for (const id of recipe.ingredients) required.set(id, (required.get(id) ?? 0) + 1);
@@ -73,7 +71,6 @@ function getFusionOptions(items, anchor, used = new Set(), classId = null) {
   return options;
 }
 
-// Shared by preparation and battle. Reading readiness never changes the selected fusion.
 export function getReadyFusions(items, classId = null) {
   const used = new Set();
   const fusions = [];
@@ -110,7 +107,6 @@ export function cycleIronFusion(items, ironId, classId = null) {
   return true;
 }
 
-// Progress counts only distinct, equipped ingredients in the recipe's required positions.
 export function getFusionProgress(items, ready = null, classId = null) {
   ready ??= getReadyFusions(items, classId);
   const reserved = new Set(ready.flatMap(fusion => [fusion.targetId, ...fusion.consumedIds]));

@@ -192,7 +192,7 @@ export function createAccounts({ databasePath, now = Date.now, scryptCost = 1310
           catch { throw new AccountError(400, 'A jornada enviada está inválida ou incompatível.'); }
         }
         const current = getJourney.get(journeyOwner.id);
-        // Retrying a request whose response was lost must not apply it twice.
+
         if (current?.operationId === data.operationId && current.raw === data.raw) {
           reply(res, 200, current); return true;
         }
@@ -241,7 +241,7 @@ export function createAccounts({ databasePath, now = Date.now, scryptCost = 1310
         user = findUser.get(username);
       } else {
         user = findUser.get(username);
-        // Unknown accounts still perform the same expensive password derivation.
+
         const dummy = `scrypt$${scryptCost}$${Buffer.alloc(16).toString('base64')}$${Buffer.alloc(64).toString('base64')}`;
         const matches = await verify(password, user?.password_hash ?? dummy);
         if (!matches || !user) throw new AccountError(401, 'Usuário ou senha incorretos.');

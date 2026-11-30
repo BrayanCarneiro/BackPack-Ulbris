@@ -191,7 +191,7 @@ function createPanel() {
           scene.logo.destroy();
           scene.logo = addBrandLogo(scene, x, y, { width: 1060, height: 597 });
         }
-        // A normal-mode logo request may finish after a quick switch to low.
+
         if (isLowQuality() && scene.textures.exists('ulbris-logo')) scene.textures.remove('ulbris-logo');
         const redraw = objects => {
           for (const object of objects) {

@@ -1,6 +1,5 @@
 import { theme } from '../config/theme.js';
 
-// One static Graphics object replaces body, sword, attack sprites and effects.
 export default function addSimpleKnight(scene, x, y, { height = 208, enemy = false } = {}) {
   const art = scene.add.graphics().setPosition(x, y).setScale(height / 208);
   const armor = enemy ? 0xbc8580 : 0x819d9b;

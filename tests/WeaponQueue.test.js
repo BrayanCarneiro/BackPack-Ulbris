@@ -11,7 +11,7 @@ const board = ids => ({
 for (const catalogId of ['sword', 'iron-sword']) {
   test(`três ${catalogId} continuam atacando dos dois lados sem energia extra`, () => {
     const equipment = board([catalogId, catalogId, catalogId]);
-    // Misses keep a 40-second fight alive without introducing extra attacks.
+
     const combat = new Combat(equipment, equipment, { random: () => 0.99 });
     const timelines = { player: new Map(), enemy: new Map() };
     const stats = getCombatItem({ catalogId });
@@ -55,7 +55,7 @@ test('arma mais barata espera a energia da arma que já estava na fila', () => {
   combat.fighters.player.stamina = 0;
   cheap.readyAt = 1;
   expensive.readyAt = 0;
-  // At 1.2 seconds the cheaper sword could attack, but the iron sword was ready first.
+
   assert.deepEqual(combat.advance(1200), []);
   assert.equal(combat.fighters.player.stamina, 1.2);
   const first = combat.advance(Math.round((expensive.staminaCost - 1.2) * 1000)).filter(event => event.type === 'attack');

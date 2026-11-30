@@ -1,6 +1,5 @@
 import { isLowQuality } from '../config/quality.js';
 
-// Pause the source so neither gameplay nor its controls run behind a dialog.
 export function openModal(source, key, data = {}) {
   if (!source.sys.isActive() || source.scene.isActive(key)) return;
   const inputEnabled = source.input.enabled;

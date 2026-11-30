@@ -13,7 +13,6 @@ const count = (board, predicate) => board.items.filter(predicate).length;
 const weapons = board => count(board, item => getCombatItem(item).damage);
 const area = pieces => pieces.reduce((sum, item) => sum + getFootprintCells(item).length, 0);
 
-// Only reorganize owned pieces; no combat search or opponent inspection.
 export function arrangeItems(source, { stars = true, requireStars = false, repack = true, optimize = false } = {}) {
   const board = new PackingBoard(source);
   if (repack) board.items.forEach(item => { item.x = null; item.y = null; });
@@ -33,7 +32,7 @@ export function arrangeItems(source, { stars = true, requireStars = false, repac
             return sum + (item.catalogId === 'fire-stone' ? (target.catalogId === 'quick-daggers' ? 5 : 0)
               : stats.damage ? 5 : item.catalogId === 'refined-iron' && stats.blockChance ? 1 : 0);
           }, 0) : 0;
-          // Leave a column between weapons so a support can reach both stars.
+
           const spacing = optimize && getCombatItem(item).damage ? (x % 2) * 4 : 0;
           const score = synergy * 1000 - y * 8 - x - spacing;
           if (!best || score > best.score) best = { x, y, turns, score, synergy };
@@ -110,11 +109,11 @@ export function shopAutomatically(session, settings = {}) {
   const options = { skill: 'expert', profile: 'balanced', rival: false, ...settings };
   const { skill, rival } = options;
   const stars = options.stars ?? skill !== 'beginner';
-  // A learner organizes once per shop; an expert also repacks for each purchase.
+
   if (!rival && skill === 'intermediate') session.board = arrangeItems(session.board) ?? session.board;
   const actions = [];
   const initialGold = session.gold;
-  // Rivals save some income and make bounded decisions instead of exhausting the shop.
+
   const allowance = rival ? Math.round((session.round === 1 ? 13 : roundIncome(session.round))
     * (options.allowanceMultiplier ?? 1)) : initialGold;
   const maxRerolls = options.maxRerolls ?? (skill === 'expert' && !rival ? 5 : 1);

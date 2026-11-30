@@ -38,7 +38,7 @@ test('somente fechar todas as pausas explícitas retoma o relógio, sem acumular
   timer.resume('scene');
   elapse(100);
   assert.equal(timer.tick(3), 300);
-  timer.resume('scene'); // Duplicate notifications must not discard foreground time.
+  timer.resume('scene');
   elapse(100);
   assert.equal(timer.tick(3), 300);
 });

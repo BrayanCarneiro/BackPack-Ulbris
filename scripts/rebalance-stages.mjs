@@ -13,7 +13,7 @@ assert.ok(Number.isSafeInteger(seedBatch) && seedBatch >= 0 && seedBatch <= 10);
 assert.ok(['select', 'refine', 'validate'].includes(mode));
 const report = JSON.parse(readFileSync('reports/stages-300.json', 'utf8'));
 const catalog = new Map(allItems.map(item => [item.id, item]));
-// Preserve the exact pre-adjustment parameters for later reproduction.
+
 let baseline;
 if (mode === 'select' && !existsSync(baselinePath)) {
   baseline = structuredClone(combatItems);

@@ -43,7 +43,7 @@ function unpackBoard(data, classId) {
   });
   const board = new PackingBoard({ columns: 8, rows: 8, classId,
     bags: pieces(data.bags, 'bag'), items: pieces(data.items, 'item') });
-  // Validate using the real placement rules, adding bags before equipment.
+
   const validation = new PackingBoard({ columns: 8, rows: 8, classId, bags: [], items: [] });
   for (const kind of ['bag', 'item']) {
     for (const piece of board.getPieces(kind)) {
@@ -117,8 +117,7 @@ export function decodeRun(raw) {
     && allItems.some(item => item.id === pair[0]) && integer(pair[1])));
   check(new Set(state.purchaseCounts.map(pair => pair[0])).size === state.purchaseCounts.length);
   for (const key of [...counters, 'endless', 'runResult']) session[key] = state[key];
-  // Old saves may contain a now starter-only bag offer. Preserve the run and
-  // purchased bags, replacing that shop slot with an ordinary traveler bag.
+
   session.offers = state.offers.map(({ id, sold, locked }) => id === 'knight-bag'
     ? { id: 'traveler-bag', sold, locked: false } : { id, sold, locked });
   session.purchaseCounts = new Map(state.purchaseCounts);

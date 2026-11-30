@@ -30,7 +30,7 @@ export default class ReservePanel {
   refresh(storedViews) {
     const { x, y, width, height } = this.bounds;
     this.background.setPosition(x, y).setSize(width, height);
-    // Rectangle geometry and input bounds both follow the expanded panel.
+
     this.background.input.hitArea.setTo(0, 0, width, height);
     this.title.setPosition(x + 16, y + 17).setText(`RESERVA · ${storedViews.length}`);
     this.button.setPosition(x + width - 96, y + 28)

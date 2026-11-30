@@ -12,8 +12,7 @@ const count = Number(process.argv[2] ?? 300);
 const batch = Number(process.argv[3] ?? 0);
 const variant = process.argv[4] ?? 'current';
 assert.ok(['current', 'rebalance-before', 'rebalance-after', 'stages-before', 'stages-after', 'rarity-before', 'rarity-after'].includes(variant));
-// Diagnostic only: reproduce the old uniform shop with current combat values.
-// Both player and NPC sessions use the same process-local rule.
+
 if (variant === 'rarity-before') ShoppingSession.prototype.refreshOffers = function () {
   this.offers = this.offers.map(offer => {
     if (offer.locked && !offer.sold) return offer;

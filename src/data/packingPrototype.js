@@ -1,4 +1,3 @@
-// Temporary content for placement tests, independent of the future RPG definitions.
 export const packingPrototype = {
   columns: 8,
   rows: 8,

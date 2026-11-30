@@ -1,4 +1,3 @@
-// Run with Vite running: node scripts/smoke-preparation.mjs
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdtemp, writeFile } from 'node:fs/promises';
@@ -121,7 +120,7 @@ try {
       localStorage.clear();
       window.prep = await smokeStart('ShopScene',{classId:'arthur'});
     })()`);
-    // Prepare a purchase; board movement and navigation use real pointer events.
+
     await evaluate(`(()=>{
       prep.session.buy('sword'); prep.refreshStock(); prep.boardView.refresh();
       prep.session.toggleOfferLock(5); prep.refreshStock();
@@ -155,7 +154,7 @@ try {
     console.log(JSON.stringify({ screenshotPath: shopPath }));
     await tap('prep.battleButton',touch);
     await evaluate(`smokeAssert(smokeGame.scene.isActive('BattleScene'),'battle starts')`);
-    // Reload during combat; continuing must start the same battle again.
+
     const savedBattleGold = await evaluate(`(()=>{
       const battle=smokeGame.scene.getScene('BattleScene');
       smokeAdvanceBattle(battle,5000);
@@ -208,7 +207,7 @@ try {
     await tap('smokeGame.scene.getScene("CharacterSelectScene").selectButton',touch);
     await tap('smokeGame.scene.getScene("CharacterSelectScene").startButton',touch);
     await evaluate(`smokeAssert(smokeGame.scene.isActive('ExitConfirmScene'),'replace requires confirmation')`);
-    // Cancel through the modal, then verify the old save was not touched.
+
     await evaluate(`(async()=>{smokeGame.scene.getScene('ExitConfirmScene').close();await smokeWait();
       const {loadRun}=await import('/src/systems/RunSave.js');
       smokeAssert(loadRun().session.board.items.length===1,'cancel keeps old journey');})()`);

@@ -1,6 +1,5 @@
 import { getItemRarity } from './itemRarities.js';
 
-// Shared by every current and future character, including Arthur.
 export const generalItems = [
   { id: 'iron-shield', kind: 'item', label: 'Escudo ferro', name: 'Escudo de ferro', width: 2, height: 2, price: 7, acquisition: 'fusion' },
   { id: 'vigor-potion', kind: 'item', label: 'Vigor', name: 'Poção de vigor', width: 1, height: 1, price: 3 },

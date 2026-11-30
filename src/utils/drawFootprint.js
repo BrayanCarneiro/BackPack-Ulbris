@@ -2,7 +2,6 @@ import { getFootprintCells } from './rotation.js';
 import { isLowQuality } from '../config/quality.js';
 import { itemBlockColor } from './itemBlocks.js';
 
-// Coordinates are the top-left of the bounding box; holes stay transparent.
 export function drawFootprint(graphics, piece, x, y, cell, { gap = 2, progress = 1 } = {}) {
   if (isLowQuality()) graphics.fillStyle(itemBlockColor(piece), 0.9);
   const fillTop = piece.height * cell * (1 - progress);

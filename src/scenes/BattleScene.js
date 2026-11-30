@@ -43,7 +43,7 @@ export default class BattleScene extends AssetScene {
     if (!saveRun(session, 'battle')) {
       this.registry.set('saveWarning', 'Não foi possível salvar a batalha. Verifique o armazenamento do navegador.');
     }
-    // The result may commit fusions while the arena is still showing the fight.
+
     this.board = cloneData(session.board);
     this.battleRound = session.round;
     this.battleProgress = runProgress(session);
@@ -73,8 +73,7 @@ export default class BattleScene extends AssetScene {
     this.resultRendered = false;
     this.lastMessage = 'As armas estão preparando o primeiro ataque.';
     this.relayout();
-    // Browsers throttle or stop rendering hidden tabs. Progress the simulation
-    // at low frequency without animating; the same clock prevents double ticks.
+
     this.backgroundTimer = setInterval(() => {
       if (this.sys.isActive() && (document.hidden || !document.hasFocus() || this.game.isPaused)) {
         this.advanceBattle(false);
@@ -165,7 +164,7 @@ export default class BattleScene extends AssetScene {
       ...textStyle, fontSize: '28px', fontStyle: 'bold', color: theme.muted,
     }).setOrigin(0.5);
     this.speedButton = new TextButton(this, center, 890, `${this.battleSpeed}x`, () => {
-      this.update(); // Account for the old speed before switching.
+      this.update();
       this.battleSpeed = battleSpeeds[(battleSpeeds.indexOf(this.battleSpeed) + 1) % battleSpeeds.length];
       this.syncBattleSpeed();
     }, { width: 88, height: 44, fontSize: 22 });
@@ -211,7 +210,7 @@ export default class BattleScene extends AssetScene {
     if (this.tweens.timeScale !== this.battleSpeed) this.syncBattleSpeed();
     const delta = this.battleClock.tick(this.battleSpeed);
     const events = this.combat.advance(delta);
-    // Do not replay old attack animations after a browser suspension.
+
     const animate = render && delta <= 1000 * this.battleSpeed;
     const messages = [];
     for (const event of events) {
@@ -259,7 +258,7 @@ export default class BattleScene extends AssetScene {
     }
     if (messages.length) this.lastMessage = messages.slice(-3).join('\n');
     if (this.combat.result) this.finalizeBattle();
-    // Keep simulation and attack events exact; limit continuous HUD redraws to 30 Hz.
+
     const visualTime = this.combat.elapsedMs + this.combat.accumulator;
     if (render && (this.combat.result || (!isLowQuality() && events.length)
       || visualTime - (this.lastVisualTime ?? -Infinity) >= this.battleSpeed * (1000 / getQualityProfile().battleHudFps))) {

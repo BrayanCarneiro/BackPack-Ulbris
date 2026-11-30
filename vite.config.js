@@ -7,8 +7,7 @@ const phaserFeatures = {
   EXPERIMENTAL: false, PLUGIN_3D: false, PLUGIN_CAMERA3D: false,
   PLUGIN_FBINSTANT: false, FEATURE_SOUND: false,
 };
-// Phaser uses `typeof FLAG` as a build-time switch. Apply the official switches
-// before CommonJS conversion in both Vite's dev optimizer and production build.
+
 const phaserFeaturePlugin = () => ({
   name: 'phaser-feature-switches',
   enforce: 'pre',
@@ -21,7 +20,7 @@ const phaserFeaturePlugin = () => ({
 });
 
 export default defineConfig({
-  // Relative asset URLs work both locally and under the GitHub repository path.
+
   base: './',
   plugins: [phaserFeaturePlugin(), accountPlugin()],
   server: {

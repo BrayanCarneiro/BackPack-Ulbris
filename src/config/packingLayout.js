@@ -1,4 +1,3 @@
-// Coordinates use the logical resolution, independent of display size.
 export const packingLayout = {
   x: 72,
   y: 252,

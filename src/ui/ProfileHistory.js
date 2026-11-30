@@ -2,7 +2,7 @@ import { account } from '../services/account.js';
 import { characters } from '../data/characters.js';
 import { getFootprintCells } from '../utils/rotation.js';
 import { getItemRarity } from '../data/itemRarities.js';
-import { formatNumber } from '../utils/formatNumber.js';
+import { getDamageSummary } from '../utils/damageSummary.js';
 
 const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const date = value => value ? new Date(value).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : 'Início não registrado (save antigo)';
@@ -12,11 +12,17 @@ function formation(board) {
   const equipped = board.items.filter(piece => piece.x !== null);
   const bags = board.bags.filter(piece => piece.x !== null);
   const reserve = [...board.bags, ...board.items].filter(piece => piece.x === null);
+  const cellIndex = (piece, cell) => (piece.y + cell.y) * 8 + piece.x + cell.x;
+  const bagCells = new Set(bags.flatMap(piece => getFootprintCells(piece).map(cell => cellIndex(piece, cell))));
+  const equipmentByCell = new Map();
+  equipped.forEach((piece, index) => {
+    for (const cell of getFootprintCells(piece)) equipmentByCell.set(cellIndex(piece, cell), index);
+  });
+  const colors = equipped.map(getItemRarity);
   const cells = Array.from({ length: 64 }, (_, index) => {
-    const x = index % 8, y = Math.floor(index / 8);
-    const item = equipped.findIndex(piece => getFootprintCells(piece).some(cell => piece.x + cell.x === x && piece.y + cell.y === y));
-    const support = bags.some(piece => getFootprintCells(piece).some(cell => piece.x + cell.x === x && piece.y + cell.y === y));
-    return `<span class="profile-board-cell ${support ? 'has-bag' : ''}" ${item < 0 ? '' : `style="--piece-color:${getItemRarity(equipped[item]).cssColor}"`}>${item < 0 ? '' : item + 1}</span>`;
+    const item = equipmentByCell.get(index);
+    const color = item === undefined ? '' : `style="--piece-color:${colors[item].cssColor}"`;
+    return `<span class="profile-board-cell ${bagCells.has(index) ? 'has-bag' : ''}" ${color}>${item === undefined ? '' : item + 1}</span>`;
   }).join('');
   return `<h3>Mochila da última batalha</h3><p class="account-note">Formação antes das fusões do resultado. Os números ligam os equipamentos à legenda.</p>
     <div class="profile-board" role="img" aria-label="Formação final em uma grade de 8 por 8; posições descritas na legenda">${cells}</div>
@@ -64,16 +70,15 @@ export default function mountProfileHistory(container) {
           try {
             const { summary, board } = await account.historyDetail(journey.id);
             if (!root.isConnected) return;
-            const tracked = summary.damageStats?.battles ?? 0;
-            const damageValue = key => tracked ? formatNumber(summary.damageStats[key]) : '—';
-            const damageNote = !tracked ? 'Dados de dano não registrados nesta jornada.'
-              : tracked < summary.rounds ? `Dados de dano de ${tracked} de ${summary.rounds} batalhas · contagem iniciada na atualização.`
+            const damage = getDamageSummary(summary.damageStats, summary.rounds);
+            const damageNote = !damage.tracked ? 'Dados de dano não registrados nesta jornada.'
+              : damage.partial ? `Dados de dano de ${damage.tracked} de ${damage.total} batalhas · contagem iniciada na atualização.`
                 : 'Dano efetivo à vida e à armadura durante toda a jornada.';
             body.innerHTML = `<dl><div><dt>Início</dt><dd>${escape(date(summary.startedAt))}</dd></div><div><dt>Encerramento</dt><dd>${escape(date(summary.completedAt))}</dd></div>
               <div><dt>Modo</dt><dd>${summary.endless ? 'Infinito' : 'Jornada'}</dd></div><div><dt>Meta de 10 vitórias</dt><dd>${summary.conquered ? 'Alcançada' : 'Não alcançada'}</dd></div>
               <div><dt>Batalhas concluídas</dt><dd>${summary.rounds}</dd></div><div><dt>Ouro final</dt><dd>${summary.gold}</dd></div><div><dt>Vidas restantes</dt><dd>${summary.lives}</dd></div>
-              <div><dt>Maior dano causado em um golpe</dt><dd>${escape(damageValue('maxHitDamage'))}</dd></div>
-              <div><dt>Total de dano recebido</dt><dd>${escape(damageValue('damageReceived'))}</dd></div></dl>
+              <div><dt>Maior dano causado em um golpe</dt><dd>${escape(damage.maxHitDamage)}</dd></div>
+              <div><dt>Total de dano recebido</dt><dd>${escape(damage.damageReceived)}</dd></div></dl>
               <p class="account-note profile-damage-note">${damageNote}</p>${formation(board)}`;
             loaded = true;
           } catch {

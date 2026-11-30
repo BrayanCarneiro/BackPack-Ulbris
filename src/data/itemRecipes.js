@@ -55,7 +55,6 @@ export const goldenCrystalRecipe = {
 export const itemRecipes = [ironSwordRecipe, ironShieldRecipe, battleAxeRecipe, flamingDaggersRecipe,
   ironHelmetRecipe, ironArmorRecipe, vampiricChestplateRecipe, goldenCrystalRecipe];
 
-// Class recipes use connected ingredients, preserving the first equipment as the result.
 for (const [ingredients, result] of [
   [['iron-helmet', 'armored-crystal'], 'commander-helmet'],
   [['iron-sword', 'whetstone', 'carmine-stone'], 'bloody-sword'],

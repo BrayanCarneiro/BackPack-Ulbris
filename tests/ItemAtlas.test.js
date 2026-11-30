@@ -20,7 +20,7 @@ test('atlases contain every equipment art exactly once, in its catalog pool, pre
       assert.ok(!seen.has(id), `duplicate frame: ${id}`);
       seen.add(id);
       assert.equal(atlas.pool, allItems.find(item => item.id === id)?.pool ?? 'general');
-      const source = await readFile(new URL(`../public/assets/items/${itemArt[id].file}.png`, import.meta.url));
+      const source = await readFile(new URL(`../docs/art/items/prepared/${itemArt[id].file}.png`, import.meta.url));
       assert.deepEqual(frame.sourceSize, { w: source.readUInt32BE(16), h: source.readUInt32BE(20) });
       assert.equal(frame.rotated, false);
       assert.equal(frame.trimmed, false);

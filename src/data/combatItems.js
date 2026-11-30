@@ -1,4 +1,3 @@
-// Seconds for cooldowns; stamina and damage may contain fractional values.
 export const combatRules = {
   health: 30,
   stamina: 4.4,

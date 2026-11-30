@@ -8,7 +8,8 @@ export const catalogTypes = [
   { id: 'material', name: 'Materiais' }, { id: 'other', name: 'Outros' },
 ];
 const collator = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true });
-const rarityOrder = Object.keys(itemRarities);
+const rarityOrder = new Map(Object.keys(itemRarities).map((id, index) => [id, index]));
+const typeOrder = new Map(catalogTypes.map(({ id }, index) => [id, index]));
 
 export function getCatalogType(item) {
   const id = item.catalogId ?? item.id;
@@ -25,12 +26,14 @@ export function getCatalogType(item) {
 }
 
 export function filterCatalog(items, { type = 'all', rarity = 'all', sort = 'type', direction = 'asc' } = {}) {
-  return items.filter(item => (type === 'all' || getCatalogType(item) === type)
-    && (rarity === 'all' || getItemRarity(item).id === rarity)).sort((a, b) => {
-    if (sort === 'name') return collator.compare(a.name, b.name) * (direction === 'desc' ? -1 : 1);
-    const primary = sort === 'rarity'
-      ? rarityOrder.indexOf(getItemRarity(a).id) - rarityOrder.indexOf(getItemRarity(b).id)
-      : catalogTypes.findIndex(type => type.id === getCatalogType(a)) - catalogTypes.findIndex(type => type.id === getCatalogType(b));
-    return primary || collator.compare(a.name, b.name);
-  });
+  return items.map(item => ({ item, type: getCatalogType(item), rarity: getItemRarity(item).id }))
+    .filter(entry => (type === 'all' || entry.type === type) && (rarity === 'all' || entry.rarity === rarity))
+    .sort((a, b) => {
+      const byName = collator.compare(a.item.name, b.item.name);
+      if (sort === 'name') return byName * (direction === 'desc' ? -1 : 1);
+      const primary = sort === 'rarity'
+        ? rarityOrder.get(a.rarity) - rarityOrder.get(b.rarity)
+        : (typeOrder.get(a.type) ?? -1) - (typeOrder.get(b.type) ?? -1);
+      return primary || byName;
+    }).map(({ item }) => item);
 }

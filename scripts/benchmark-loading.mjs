@@ -1,4 +1,3 @@
-// Compare the same real-click flow before/after loading changes. New profile per run.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdtemp, writeFile } from 'node:fs/promises';

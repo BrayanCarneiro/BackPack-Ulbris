@@ -1,4 +1,3 @@
-// The first opponent uses the same item rules as the player.
 export const battlePreview = {
   enemyBoard: {
     columns: 8,

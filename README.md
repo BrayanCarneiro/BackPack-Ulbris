@@ -1,6 +1,11 @@
 # Ulbris Backpack Battles
 
-Versão **0.8.4** — Perfil, histórico real de jornadas e configurações.
+Versão **0.8.5** — Clean code.
+
+Refatorações pequenas na loja, no catálogo e no histórico, formatação de dano
+compartilhada e remoção de comentários. Fontes PNG dos atlas preservadas fora da
+pasta pública e imagens individuais sem uso removidas: cerca de 2,87 MB a menos
+na publicação.
 
 Perfil com abas, histórico no banco local e resumo de dano na vitória e no
 histórico. Loja inicial aleatória, progressão de raridades por rodada e mochila
@@ -720,8 +725,9 @@ as variantes visuais da batalha. `src/scenes/AssetScene.js` mantém o fallback p
 PNG e a opção de tentar novamente caso as imagens falhem.
 Game conecta o modelo da grade à interface.
 Os 31 equipamentos compartilham um [atlas de itens gerais](docs/art/items/atlas.md),
-com recortes por ID. `npm run assets:items` recria os atlas a partir das artes
-existentes, separando os arquivos pela classe definida em `pool`.
+com recortes por ID. `npm run assets:items` recria os atlas a partir dos PNGs em
+`docs/art/items/prepared/`, separando os arquivos pela classe definida em `pool`.
+Somente os atlas ficam na pasta pública; as fontes individuais não entram no build.
 `src/config/packingLayout.js` concentra as medidas da interface do protótipo.
 
 A resolução lógica padrão é 720 × 1280 (vertical), configurada em

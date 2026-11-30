@@ -7,7 +7,6 @@ export function getBagAppearance(piece) {
     : { fill: 0xc49a70, border: 0x62432e };
 }
 
-// Bags show usable cells and their actual proportions, including in previews.
 export function drawBag(graphics, piece, x, y, cell) {
   const { fill, border } = getBagAppearance(piece);
   const width = piece.width * cell, height = piece.height * cell;

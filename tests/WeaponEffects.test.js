@@ -133,10 +133,10 @@ test('cada queimadura causa exatamente dois pulsos de três, sem gastar armadura
 
 test('acúmulos novos não renovam os antigos e desaparecem separadamente', () => {
   const combat = fight([piece('flaming-daggers')]);
-  combat.advance(2600); // First stack at 1.3s; second at 2.6s.
+  combat.advance(2600);
   assert.equal(combat.fighters.enemy.burns.length, 2);
   combat.fighters.player.weapons[0].readyAt = Infinity;
-  combat.advance(700); // First stack expires at 3.3s.
+  combat.advance(700);
   assert.equal(combat.fighters.enemy.burns.length, 1);
   assert.equal(combat.fighters.enemy.burns[0].nextAt, 3.6);
   assert.equal(combat.advance(1300).filter(event => event.type === 'burn').length, 2);
@@ -146,7 +146,7 @@ test('acúmulos novos não renovam os antigos e desaparecem separadamente', () =
 
 test('queimaduras letais simultâneas empatam, não revivem e param ao terminar a batalha', () => {
   const combat = fight([piece('flaming-daggers')], [piece('flaming-daggers'), piece('potion')]);
-  // Avoid potion activation until the final lethal pulse.
+
   combat.fighters.enemy.potions[0].healthThreshold = 0;
   for (const fighter of Object.values(combat.fighters)) fighter.health = 5.4;
   combat.advance(1300);

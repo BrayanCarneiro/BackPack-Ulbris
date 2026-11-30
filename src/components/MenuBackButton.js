@@ -5,7 +5,7 @@ import { openModal } from '../utils/openModal.js';
 export default class MenuBackButton extends TextButton {
   constructor(scene, { onBack = () => scene.scene.start('LobbyScene'), disabled = false,
     x = scene.scale.width / 2 - 320 + scene.cameras.main.scrollX, y = 62 } = {}) {
-    // Anchor to the centered 720px content, including scenes with a scrolled camera.
+
     super(scene, x, y, '<', () => {
       if (disabled || !scene.sys.isActive()) return;
       const session = scene.session;

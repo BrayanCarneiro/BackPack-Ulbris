@@ -23,7 +23,7 @@ export default function addSavedJourney(scene, x, y) {
           await refreshRunSave({ useDatabase: conflict });
           if (scene.sys.isActive() && getRunOwner() === owner) scene.scene.restart();
         }, { width: 480, height: 76, fontSize: 26, secondary: true });
-      // Reserve the same space as a saved journey for the recovery action.
+
       return true;
     }
   }
@@ -40,7 +40,7 @@ export default function addSavedJourney(scene, x, y) {
     button.setEnabled(false);
     await refreshRunSave();
     if (!scene.sys.isActive() || getRunOwner() !== owner || scene.continueJourneyButton !== button) return;
-    // Read again at click time so a changed save is never resumed from stale UI data.
+
     const current = loadRun();
     if (current.status !== 'ok') { scene.scene.restart(); return; }
     scene.registry.set('selectedCharacter', current.session.classId);

@@ -34,7 +34,7 @@ test('retoma compras, posições, giros, reserva e adversários com objetos func
   const original = prepared();
   const restored = decodeRun(encodeRun(original)).session;
   const state = session => JSON.parse(encodeRun(session)).state;
-  // Canonical serialization supplies zero for implicit initial rotations.
+
   assert.equal(restored.gold, original.gold);
   assert.equal(restored.opponentSeed, 7);
   assert.deepEqual(restored.offers, original.offers);
@@ -166,7 +166,7 @@ test('agrupa ações, evita regravar estado igual e mantém o último save se fa
     assert.equal(writes, 2);
     session.gold++;
     saver.schedule();
-    saver.flush(); // pagehide/shutdown must persist even before debounce expires.
+    saver.flush();
     assert.equal(loadRun().session.gold, session.gold);
     const beforeBattle = stored;
     session.beginBattle();

@@ -10,7 +10,6 @@ export function getArthurBonus(piece, board) {
   return Math.round(Math.min(count, arthurPassive.maxArmor) * arthurPassive.bonusPerArmor * 100) / 100;
 }
 
-// Use the real perimeter, including the inner edges of irregular weapons.
 export function getArthurStarCells(piece, classId) {
   if (classId !== 'arthur' || !getCombatItem(piece).damage || piece.x == null || piece.y == null) return [];
   const cells = new Map();

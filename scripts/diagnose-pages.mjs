@@ -1,4 +1,3 @@
-// Start `npm run preview` first, or pass the deployed Pages URL.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdtemp, writeFile } from 'node:fs/promises';
@@ -90,7 +89,7 @@ try {
   assert.equal(await evaluate(`Boolean(document.querySelector('#front-menu'))`), false, 'No HTML placeholder menu');
   assert.equal(await evaluate(`testGame.scene.getScenes(true).flatMap(s => s.children.list).some(o => o.text?.includes('Carregando'))`), false, 'No loading message');
   if (!process.argv.includes('--startup-only')) {
-  // Real pointer events verify input routing, including scale on a mobile viewport.
+
   const tap = async (sceneKey, text) => {
     const point = await evaluate(`(() => {
       const scene = testGame.scene.getScene(${JSON.stringify(sceneKey)});
@@ -174,7 +173,7 @@ try {
       report.battles.push({ id, ...result });
     } catch (error) { report.battles.push({ id, error: error.message }); }
   }
-  // Repeated real clicks catch dialogs that leave shop input paused/disabled.
+
   await evaluate(`(async () => { await startScene('ShopScene'); })()`);
   for (let i = 0; i < 5; i++) {
     const point = await evaluate(`(() => {

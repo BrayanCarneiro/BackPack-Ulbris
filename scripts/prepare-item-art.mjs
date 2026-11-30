@@ -1,4 +1,3 @@
-// Export generated sources as small transparent game assets: node scripts/prepare-item-art.mjs
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdtemp, writeFile } from 'node:fs/promises';
@@ -50,7 +49,7 @@ try {
   await send('Page.bringToFront');
 
   const { readFile, mkdir, stat } = await import('node:fs/promises');
-  await mkdir('public/assets/items', { recursive: true });
+  await mkdir('docs/art/items/prepared', { recursive: true });
   const { itemArt } = await import('../src/data/itemArt.js');
   const selected = process.argv.slice(2);
   for (const id of Object.keys(itemArt).filter(id => !selected.length || selected.includes(id))) {
@@ -74,10 +73,10 @@ try {
       const canvas = document.createElement('canvas'); canvas.width = Math.round(cropWidth * ratio); canvas.height = Math.round(cropHeight * ratio);
       const output = canvas.getContext('2d'); output.imageSmoothingQuality = 'high';
       output.drawImage(img, left, top, cropWidth, cropHeight, 0, 0, canvas.width, canvas.height);
-      return { width: canvas.width, height: canvas.height, webp: canvas.toDataURL('image/webp', 0.94), png: canvas.toDataURL('image/png') };
+      return { width: canvas.width, height: canvas.height, png: canvas.toDataURL('image/png') };
     })()`);
-    assert.ok(result.webp.startsWith('data:image/webp;'), 'WebP encoding supported');
-    for (const format of ['webp', 'png']) await writeFile(`public/assets/items/${id}.${format}`, Buffer.from(result[format].split(',')[1], 'base64'));
-    console.log(JSON.stringify({ id, width: result.width, height: result.height, bytes: (await stat(`public/assets/items/${id}.webp`)).size }));
+    const destination = `docs/art/items/prepared/${id}.png`;
+    await writeFile(destination, Buffer.from(result.png.split(',')[1], 'base64'));
+    console.log(JSON.stringify({ id, width: result.width, height: result.height, bytes: (await stat(destination)).size }));
   }
 } finally { socket?.close(); browser.kill(); }

@@ -1,4 +1,3 @@
-// Re-encode character PNGs without changing dimensions, frames or transparency.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdtemp, readFile, writeFile, readdir } from 'node:fs/promises';

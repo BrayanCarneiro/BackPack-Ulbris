@@ -1,4 +1,3 @@
-// With Vite running: node scripts/smoke-arthur-items.mjs [--png]
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdtemp, writeFile } from 'node:fs/promises';

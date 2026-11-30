@@ -141,7 +141,7 @@ export default class ShoppingSession {
     }
     const conquered = this.campaign && !this.endless && result === 'victory' && this.wins + 1 >= runRules.targetWins;
     if (conquered || (this.campaign && result !== 'victory' && this.lives === 1)) {
-      // Preserve what fought, before post-battle fusions transform or consume it.
+
       this.finalBoard = cloneData({ ...(this.classId ? { classId: this.classId } : {}), columns: this.board.columns, rows: this.board.rows,
         bags: this.board.bags, items: this.board.items });
       if (conquered) this.winningBoard = cloneData(this.finalBoard);
@@ -171,7 +171,7 @@ export default class ShoppingSession {
       if (shape.cells) target.cells = shape.cells;
       else delete target.cells;
       for (const ingredient of ingredients) this.board.items.splice(this.board.items.indexOf(ingredient), 1);
-      // A larger result must never overlap another item or lose bag support.
+
       if (this.board.getPlacementError('item', target.id, target.x, target.y)) {
         target.x = null;
         target.y = null;
@@ -187,7 +187,7 @@ export default class ShoppingSession {
       if (result === 'defeat') this.losses += 1;
       else this.draws += 1;
     }
-    // NPC training histories use the same shopping and fusion without campaign termination.
+
     if (this.endless) this.endlessBattles += 1;
     if (this.campaign && !this.endless && this.wins >= runRules.targetWins) this.runResult = 'victory';
     else if (this.campaign && this.lives <= 0) this.runResult = 'defeat';

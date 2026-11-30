@@ -76,7 +76,7 @@ export default class ShopOfferCard extends Phaser.GameObjects.Container {
       this.infoZone.pressedPointer = null;
       if (pressedHere) onInspect();
     });
-    // A quiet information mark makes the whole upper section's tap action discoverable.
+
     text(59, -74, 'i', 13, { color: theme.muted }).setOrigin(0.5);
     this.lockButton = new TextButton(scene, -92, 63, this.stock.locked ? 'Fixado' : 'Fixar', onLock,
       { width: 80, height: 38, fontSize: 16, secondary: true });

@@ -1,5 +1,3 @@
-// Self-contained browser checks and texture/download comparison for both modes.
-// Optional: node scripts/smoke-quality.mjs --webgl
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
 import { spawn } from 'node:child_process';
@@ -132,6 +130,8 @@ try {
       await shot(`selection-low-${mode}-${width}`);
       await evaluate(`(async()=>{
         window.session=new Session({classId:'arthur',opponentSeed:7});
+        session.offers[0]={id:'sword',sold:false,locked:false};
+        session.offers[1]={id:'refined-iron',sold:false,locked:false};
         check(!session.buy('sword'),'buy sword');check(!session.buy('refined-iron'),'buy iron');
         check(!session.board.move('item','sword',0,0),'place sword');
         check(!session.board.move('item','refined-iron',1,1),'place iron');
@@ -192,7 +192,9 @@ try {
   assert.ok(normal.imageBytes > 0 && normal.textureBytes > 0, 'Normal quality loads the full artwork again');
   assert.equal(normal.quality, 'normal', 'Quality preference survives reload');
   await evaluate(`(async()=>{
-    const s=new Session({classId:'arthur'});s.buy('sword');s.board.move('item','sword',0,0);
+    const s=new Session({classId:'arthur'});
+    s.offers[0]={id:'sword',sold:false,locked:false};
+    s.buy('sword');s.board.move('item','sword',0,0);
     await startScene('ShopScene',{session:s});
     check(game.scene.getScene('ShopScene').boardView.views.some(v=>v.art),'normal quality restores item images');
     await startScene('BattleScene',{session:s});

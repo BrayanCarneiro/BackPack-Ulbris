@@ -1,4 +1,3 @@
-// Temporary database and browser profile; does not change the player's account.
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
 import { spawn } from 'node:child_process';

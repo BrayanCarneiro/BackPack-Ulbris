@@ -9,8 +9,6 @@ import { seededRandom } from '../src/utils/seededRandom.js';
 import { getStarTargets } from '../src/utils/itemStars.js';
 import { rotateFootprint, getFootprintCells } from '../src/utils/rotation.js';
 
-// Exactly 100 fights per stage: ten unordered pairs, ten independent seeds per pair.
-// Each build plays 40 times, five times on each side against each opponent.
 const catalog = new Map(allItems.map(item => [item.id, item]));
 const layoutAttempts = 8000;
 const stages = [
@@ -160,7 +158,7 @@ for (const [stageIndex, stage] of stages.entries()) {
       const combat = new Combat(reversed ? builds[b].board : builds[a].board,
         reversed ? builds[a].board : builds[b].board, { random: seededRandom(seed) });
       const stats = { player: metrics(), enemy: metrics() };
-      // Observers only: record the engine's decisions, without changing combat parameters.
+
       const apply = combat.applyAttack.bind(combat);
       combat.applyAttack = (attack, ...args) => {
         const weapon = combat.fighters[attack.side]?.weapons.find(piece => piece.id === attack.itemId);

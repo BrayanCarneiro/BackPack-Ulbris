@@ -1,4 +1,3 @@
-// Starts its own Vite server and temporary accounts database; requires Edge.
 import assert from 'node:assert/strict';
 import { createServer as createViteServer } from 'vite';
 import { spawn } from 'node:child_process';
@@ -240,7 +239,7 @@ try {
     'A late callback cannot move the old account session into the guest slot');
   assert.equal(await evaluate('smokeGame.scene.getScene("MenuScene").continueJourneyButton.label.text'),
     'Continuar como visitante','Guest save is explicitly separate from the signed-in journey');
-  // A different account must not inherit the first account or the guest slot.
+
   await click('.account-badge');
   await waitFor('Boolean(document.querySelector("#account-username:not([readonly])"))');
   await click('[data-mode="register"]');
@@ -334,7 +333,7 @@ try {
   await waitFor(`(async()=>{const {getRunSync,loadRun}=await import('/src/systems/RunSave.js');return getRunSync().state().status==='saved'&&loadRun().session?.gold===2;})()`,'Conflict action loads the database copy');
   assert.ok(await evaluate(`Object.keys(localStorage).some(key=>key.includes('.backup.'))`),'Conflict draft was backed up');
   await waitFor('Boolean(smokeGame.scene.getScene("MenuScene").continueJourneyButton?.active)','Menu finished rendering after conflict resolution');
-  // With no visitor journey, logging out removes Continue completely, also after reload.
+
   await evaluate(`localStorage.removeItem('ulbris.current-run')`);
   await click('.account-badge'); await waitFor('Boolean(document.querySelector("[data-tab=account]:not([disabled])"))'); await click('[data-tab=account]'); await waitFor('Boolean(document.querySelector(".account-logout:not([disabled])"))');
   await click('.account-logout');
@@ -377,8 +376,7 @@ try {
     await waitFor('smokeGame.scene.isActive("BattleScene")&&Boolean(smokeGame.scene.getScene("BattleScene").combat)');
     await shot('light-battle-'+width);
   }
-  // Complete a real session lifecycle while history is offline. The end scene
-  // must queue the snapshot before clearing the active save.
+
   await send('Network.setBlockedURLs',{urls:['*/api/history*']});
   await evaluate(`(async()=>{
     const {completeJourney}=await import('/tests/helpers/completedJourney.js');

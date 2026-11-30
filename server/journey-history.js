@@ -26,6 +26,11 @@ export function createJourneyHistory(db) {
     return { summary, board: session.finalBoard, winningBoard: session.winningBoard };
   }
 
+  function storedRecord(row, owner) {
+    if (row.snapshot) return JSON.parse(row.snapshot);
+    return read(row.raw, owner, JSON.parse(row.summary).recordedAt);
+  }
+
   return {
     save(owner, raw, recordedAt) {
       let record;
@@ -33,8 +38,8 @@ export function createJourneyHistory(db) {
       catch { throw Object.assign(new Error('O resultado enviado está inválido ou incompatível.'), { status: 400 }); }
       const existing = find.get(owner, record.summary.id);
       if (existing) {
-        // The server timestamp is assigned only on the first successful insert.
-        const previous = existing.snapshot ? JSON.parse(existing.snapshot) : read(existing.raw, owner, JSON.parse(existing.summary).recordedAt);
+
+        const previous = storedRecord(existing, owner);
         record.summary.recordedAt = previous.summary.recordedAt;
         if (JSON.stringify(record) !== JSON.stringify(previous)) {
           throw Object.assign(new Error('Essa jornada já foi registrada com outro resultado.'), { status: 409, code: 'history_conflict' });
@@ -51,7 +56,7 @@ export function createJourneyHistory(db) {
     },
     detail(owner, id) {
       const row = find.get(owner, id);
-      return row ? row.snapshot ? JSON.parse(row.snapshot) : read(row.raw, owner, JSON.parse(row.summary).recordedAt) : null;
+      return row ? storedRecord(row, owner) : null;
     },
   };
 }

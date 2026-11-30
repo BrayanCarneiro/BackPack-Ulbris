@@ -6,6 +6,7 @@ import { getFootprintCells, occupiesCell } from '../utils/rotation.js';
 const STEP_MS = 100;
 const EPSILON = 1e-8;
 const round = value => Math.round(value * 1e6) / 1e6;
+const damageEvents = new Set(['attack', 'burn', 'bleed', 'fatigue']);
 
 function createFighter(board) {
   const pieces = [...board.bags, ...board.items].filter(piece => piece.x !== null);
@@ -135,21 +136,20 @@ export default class Combat {
     const time = this.elapsedMs / 1000;
     const attacks = [];
     const resistanceEvents = [];
-    // Collect both sides' attacks before applying damage: neither side gets priority.
+
     for (const [side, fighter] of Object.entries(this.fighters)) {
       for (const generator of fighter.resistanceGenerators) {
         if (fighter.health <= 0 || time + EPSILON < generator.nextAt) continue;
         generator.nextAt = round(generator.nextAt + generator.interval);
         fighter.resistance += generator.amount;
         fighter.maxResistance = Math.max(fighter.maxResistance, fighter.resistance);
-        // Collected below with combat events, including while stunned.
+
         resistanceEvents.push({ type: 'resistance', side, itemId: generator.id, amount: generator.amount });
       }
       fighter.stamina = Math.min(fighter.maxStamina,
         round(fighter.stamina + combatRules.staminaPerSecond * STEP_MS / 1000));
       if (time + EPSILON < fighter.stunnedUntil) continue;
-      // Oldest ready weapon gets the next stamina, on both sides. Keep the
-      // inventory order intact; a cheaper weapon must not bypass a waiting one.
+
       const queue = [...fighter.weapons].sort((a, b) => a.readyAt - b.readyAt);
       for (const weapon of queue) {
         const cost = weapon.freeStaminaAboveArmor != null && fighter.armor > weapon.freeStaminaAboveArmor ? 0 : weapon.staminaCost;
@@ -159,7 +159,7 @@ export default class Combat {
         const attack = this.rollAttack(side, weapon);
         attacks.push(attack);
         if (attack.hit && this.random() < weapon.extraAttackChance) {
-          // Extras are immediate and free. Only weapons with a follow-up can reach hit three.
+
           const extra = this.rollAttack(side, weapon, 2);
           attacks.push(extra);
           if (extra.hit && weapon.followUpAttackChance && this.random() < weapon.followUpAttackChance) {
@@ -188,7 +188,7 @@ export default class Combat {
         if (healing > 0) lifeSteals.push({ side: attack.side, itemId: attack.itemId, healing });
       }
     }
-    // Resolve simultaneous hits before healing so life steal cannot revive a defeated fighter.
+
     for (const steal of lifeSteals) {
       const fighter = this.fighters[steal.side];
       if (fighter.health <= 0) continue;
@@ -197,7 +197,7 @@ export default class Combat {
       fighter.health = round(fighter.health + healing);
       events.push({ type: 'heal', ...steal, healing, lifeSteal: true });
     }
-    // Every stack owns its two ticks; a new hit never refreshes older burns.
+
     for (const [side, fighter] of Object.entries(this.fighters)) {
       for (const generator of fighter.armorGenerators) {
         if (time + EPSILON < generator.nextAt || fighter.health <= 0) continue;
@@ -235,8 +235,7 @@ export default class Combat {
       }
       fighter.bleeds = fighter.bleeds.filter(bleed => bleed.remaining > 0);
     }
-    // Once per second after the limit, both fighters lose increasing health.
-    // Fatigue bypasses armor and shields, so defensive builds cannot stall forever.
+
     if (this.elapsedMs > combatRules.fatigueStartsAt * 1000 && this.elapsedMs % 1000 === 0) {
       const damage = round((time - combatRules.fatigueStartsAt) * combatRules.fatigueDamageStep);
       for (const [side, fighter] of Object.entries(this.fighters)) {
@@ -289,8 +288,8 @@ export default class Combat {
       events.push({ type: 'result', result: this.result });
     }
     for (const event of events) {
-      if (!['attack', 'burn', 'bleed', 'fatigue'].includes(event.type)) continue;
-      // Count actual loss of armor and health, after mitigation and overkill.
+      if (!damageEvents.has(event.type)) continue;
+
       const damage = round(Math.max(0, event.armorDamage ?? 0) + Math.max(0, event.healthDamage ?? 0));
       const target = event.type === 'attack' ? event.target : event.side;
       this.statistics[target].damageReceived = round(this.statistics[target].damageReceived + damage);
@@ -403,7 +402,7 @@ export default class Combat {
     const fighter = this.fighters[side];
     const events = [];
     const time = this.elapsedMs / 1000;
-    // Limit eligible sources before rolling: failed rolls cannot fall through to extra irons.
+
     const irons = fighter.irons.filter(iron => iron.targets.includes(itemId)).slice(0, combatRules.ironLimitPerItem);
     for (const iron of irons) {
       if (time + EPSILON >= iron.readyAt && this.random() < iron.triggerArmorChance) {
@@ -438,7 +437,7 @@ export default class Combat {
     }
     blocked = Math.min(attack.damage, blocked);
     const remaining = round((attack.damage - blocked) * (target.armor > 0 ? target.armoredDamageMultiplier : 1));
-    // Penetration splits damage after shields and damage reduction; it adds no damage.
+
     const piercingDamage = attack.hit ? round(remaining * (weapon?.armorPenetration ?? 0)) : 0;
     const armorDamage = Math.min(target.armor, round(remaining - piercingDamage));
     const healthDamage = Math.min(target.health, round(remaining - armorDamage));

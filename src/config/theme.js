@@ -59,7 +59,7 @@ function syncDocument() {
 syncDocument();
 
 export function getThemeMode() { return mode; }
-// Item categories retain their hue with enough contrast on cream surfaces.
+
 export function readableTextColor(color) {
   if (mode !== 'light') return color;
   const value = Number.parseInt(color.slice(1), 16);

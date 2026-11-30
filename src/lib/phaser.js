@@ -1,5 +1,3 @@
-// Explicit engine entry: retain the scene plugins/factories we use, without
-// exporting the entire core namespace and its unused loaders and utilities.
 import constants from 'phaser/src/const.js';
 import Game from 'phaser/src/core/Game.js';
 import Scene from 'phaser/src/scene/Scene.js';

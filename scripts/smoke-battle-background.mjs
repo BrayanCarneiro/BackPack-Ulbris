@@ -1,7 +1,6 @@
-// Run with Vite running: node scripts/smoke-preparation.mjs
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -143,7 +142,7 @@ try {
   console.log(JSON.stringify({hidden}));
   await send('Page.bringToFront');
   await evaluate('smokeWait()');
-  // Opening an item sheet is still an intentional gameplay pause.
+
   await evaluate(`(async()=>{
     const {openItemInfo}=await import('/src/utils/openItemInfo.js');
     openItemInfo(battle,session.board.items[0]);await smokeWait();
@@ -156,14 +155,14 @@ try {
   await evaluate(`(async()=>{smokeGame.scene.getScene('ItemInfoScene').close();await smokeWait();})()`);
   await new Promise(resolve=>setTimeout(resolve,500));
   assert.ok(await evaluate('battle.combat.elapsedMs>modalElapsed'),'Closing item sheet resumes combat');
-  // Model a browser that suspends every callback, then resumes with a time gap.
+
   await evaluate(`(()=>{
     battle.battleClock.previous-=2000;
     const before=battle.combat.elapsedMs;
     battle.update();window.catchup=battle.combat.elapsedMs-before;
   })()`);
   assert.ok(await evaluate('catchup')>=1900,'Suspended callback time is recovered on the next update');
-  // Finish while hidden, persist the result immediately, and apply it once.
+
   await evaluate(`(()=>{battle.battleSpeed=3;battle.combat.fighters.enemy.health=1;})()`);
   await send('Target.activateTarget',{targetId:other.targetId});
   for(let i=0;i<60;i++) {

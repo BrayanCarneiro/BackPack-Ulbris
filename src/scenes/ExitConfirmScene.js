@@ -33,7 +33,7 @@ export default class ExitConfirmScene extends Phaser.Scene {
       align: 'center', wordWrap: { width: 540 }, lineSpacing: 10,
     }).setOrigin(0.5);
     new TextButton(this, center - 140, 720 + offsetY, 'Sim', () => {
-      // The original callback belongs to the paused source scene.
+
       this.onConfirm();
       this.scene.stop();
     }, { width: 230, height: 64, fontSize: 26 });

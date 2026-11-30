@@ -1,4 +1,3 @@
-// Run with the Vite server running: node scripts/smoke-weapons.mjs
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdtemp, writeFile } from 'node:fs/promises';

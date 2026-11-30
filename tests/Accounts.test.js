@@ -102,7 +102,7 @@ test('limita tentativas repetidas sem bloquear o primeiro login válido', async 
 test('contas e tokens persistem no SQLite com scrypt e somente hash dos tokens', async t => {
   const directory = await mkdtemp(join(tmpdir(), 'ulbris-accounts-'));
   const databasePath = join(directory, 'accounts.sqlite');
-  // Exercise the production password cost once; other HTTP tests use a cheaper test-only cost.
+
   const app = await fixture(t, { databasePath, scryptCost: 131072 });
   const registered = await app.call('register', credentials);
   assert.equal(registered.status, 201);

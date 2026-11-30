@@ -1,4 +1,3 @@
-// With Vite: node scripts/smoke-performance.mjs; built preview: add --production.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdtemp, writeFile } from 'node:fs/promises';
@@ -105,7 +104,6 @@ try {
     };
     await smokeWait();
   })()`);
-
 
   await evaluate(`(async()=>{for(let i=0;i<100&&!smokeGame.scene.isActive('MenuScene');i++)await new Promise(r=>setTimeout(r,25));smokeAssert(smokeGame.scene.isActive('MenuScene'),'home loaded');smokeAssert(smokeGame.textures.exists('ulbris-logo'),'logo loaded');})()`);
   for(const sceneKey of ['MenuScene','LobbyScene']){

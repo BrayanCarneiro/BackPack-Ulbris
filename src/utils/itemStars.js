@@ -9,7 +9,6 @@ export function hasItemStars(piece) {
     || stats.weaponCooldownMultiplier || stats.fusionCatalyst || stats.starArmorInterval || stats.weaponLifeStealChance);
 }
 
-// Match the target types that can actually activate each support's combat effect.
 export function getActiveStarCells(piece, items) {
   if (piece.x === null || piece.y === null || !hasItemStars(piece)) return [];
   const stats = getCombatItem(piece);

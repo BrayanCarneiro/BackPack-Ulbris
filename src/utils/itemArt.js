@@ -10,8 +10,6 @@ export function getItemArt(scene, piece) {
   return art && scene.textures.exists(art.key) && scene.textures.get(art.key).has(art.frame) ? art : null;
 }
 
-// Fit the upright source into the item's unrotated bounds, then rotate it with
-// its footprint. This preserves proportions for 1x3 swords at every orientation.
 export function fitItemArt(image, piece, width, height) {
   const angle = ((piece.rotation ?? 0) % 360 + 360) % 360;
   const sideways = angle % 180 === 90;

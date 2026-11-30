@@ -1,4 +1,3 @@
-// Fixtures for the profile preview only. Never saved as account progression.
 export const profileJourneys = [
   { id: 'J06', date: '28 nov', mode: 'Infinito', wins: 16, losses: 5, rounds: 21, gold: 19, weapon: 'Excalibur', items: ['Excalibur', 'Escudo de ferro', 'Poção de vida'], result: 'Conquistada' },
   { id: 'J05', date: '27 nov', mode: 'Jornada', wins: 10, losses: 2, rounds: 12, gold: 12, weapon: 'Espada de ferro', items: ['Espada de ferro', 'Escudo de ferro', 'Cristal Dourado'], result: 'Conquistada' },

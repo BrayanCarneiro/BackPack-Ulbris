@@ -1,4 +1,3 @@
-// Run after npm run build. Timings are local microbenchmarks, not device FPS predictions.
 import fs from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { performance } from 'node:perf_hooks';

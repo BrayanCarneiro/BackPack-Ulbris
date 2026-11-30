@@ -8,7 +8,6 @@ import { drawBag } from '../utils/bagAppearance.js';
 import { isLowQuality } from '../config/quality.js';
 import { itemBlockColor, itemBlockAlpha } from '../utils/itemBlocks.js';
 
-// A read-only view: the player's purchased pieces keep their exact arrangement.
 export default class BattleBackpack {
   constructor(scene, x, board, title, { width = 188, top = 411, gridSize = 160, onInspect } = {}) {
     this.scene = scene;
@@ -71,7 +70,7 @@ export default class BattleBackpack {
       if (art) {
         object.addAt(art, object.list.indexOf(label));
         if (item.cells) {
-          // Graphics stores drawing commands; setFillStyle only exists on Shapes.
+
           background.clear().fillStyle(rarity.color, theme.rarityFillAlpha);
           drawFootprint(background, item, -item.width * cell / 2, -item.height * cell / 2, cell, { gap: 4 });
         } else background.setFillStyle(rarity.color, theme.rarityFillAlpha);

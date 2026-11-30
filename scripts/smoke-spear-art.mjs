@@ -1,4 +1,3 @@
-// Run with Vite running: node scripts/smoke-spear-art.mjs [--png]
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdtemp, writeFile } from 'node:fs/promises';

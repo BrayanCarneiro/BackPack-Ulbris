@@ -26,8 +26,6 @@ export function subscribeQuality(listener) {
   return () => listeners.delete(listener);
 }
 
-// Both modes use Phaser's FPS limiter. Updating its interval applies the
-// preference immediately without restarting the game or touching combat time.
 export function applyQualityToGame(game) {
   game.loop.fpsLimit = getQualityProfile().fps;
   game.loop._limitRate = 1000 / game.loop.fpsLimit;

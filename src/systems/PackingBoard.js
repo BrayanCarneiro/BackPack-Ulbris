@@ -8,10 +8,6 @@ function overlaps(first, second) {
   return getFootprintCells(first).some(cell => occupiesCell(second, first.x + cell.x, first.y + cell.y));
 }
 
-function coversCell(rectangle, x, y) {
-  return occupiesCell(rectangle, x, y);
-}
-
 export default class PackingBoard {
   constructor({ columns, rows, bags, items, classId }) {
     if (classId) this.classId = classId;
@@ -27,7 +23,7 @@ export default class PackingBoard {
 
   hasSupport(item, bags = this.bags) {
     return getFootprintCells(item).every(cell => bags.some(bag =>
-      coversCell(bag, item.x + cell.x, item.y + cell.y)));
+      occupiesCell(bag, item.x + cell.x, item.y + cell.y)));
   }
 
   getDisplacedBags(candidate) {
@@ -106,7 +102,7 @@ export default class PackingBoard {
   }
 
   storeAll() {
-    // Empty equipment first so occupied bags can safely enter the reserve too.
+
     for (const kind of ['item', 'bag']) {
       for (const piece of this.getPieces(kind)) {
         if (piece.x !== null) this.store(kind, piece.id);

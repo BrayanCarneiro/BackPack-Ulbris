@@ -7,7 +7,7 @@ import { shopAutomatically } from '../src/systems/AutoShopper.js';
 import Combat from '../src/systems/Combat.js';
 
 function restorePlacement(session, snapshot) {
-  // Placement is replayed onto actually purchased inventory, never injected.
+
   for (const item of session.board.items) assert.equal(session.board.store('item', item.id), null);
   for (const bag of session.board.bags) assert.equal(session.board.store('bag', bag.id), null);
   for (const kind of ['bag', 'item']) {

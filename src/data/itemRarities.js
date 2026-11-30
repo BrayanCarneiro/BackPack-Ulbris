@@ -6,7 +6,6 @@ export const itemRarities = {
   legendary: { name: 'Lendário', color: 0xefc75f },
 };
 
-// Power, versatility and recipe access inform these tiers. Rarity adds no stats.
 export const itemRarityIds = {
   'oath-ring': 'uncommon', 'knight-bag': 'uncommon', 'commander-helmet': 'rare',
   'bastion-chestplate': 'epic', 'bloody-sword': 'rare', 'knight-greatsword': 'epic', excalibur: 'legendary',
@@ -25,40 +24,43 @@ export const itemRarityIds = {
   'iron-armor': 'rare', 'vampiric-chestplate': 'epic', 'golden-crystal': 'epic',
 };
 
-export function getItemRarity(item) {
+const earlyShopChances = [
+  [80, 19, 1, 0], [77, 21, 2, 0], [74, 23, 3, 0],
+  [50, 30, 20, 0], [45, 30, 25, 0], [40, 30, 30, 0],
+  [35, 30, 30, 5], [30, 30, 32, 8], [25, 30, 33, 12],
+];
+
+function rarityId(item) {
   const catalogId = typeof item === 'string' ? item : item.catalogId ?? item.id;
-  const id = itemRarityIds[catalogId] ?? 'common';
+  return itemRarityIds[catalogId] ?? 'common';
+}
+
+export function getItemRarity(item) {
+  const id = rarityId(item);
   return { id, ...itemRarities[id], cssColor: `#${itemRarities[id].color.toString(16).padStart(6, '0')}` };
 }
 
 export function getShopRarityChances(round) {
   const stage = Math.max(1, Math.floor(round));
-  const early = [
-    [80, 19, 1, 0], [77, 21, 2, 0], [74, 23, 3, 0],
-    [50, 30, 20, 0], [45, 30, 25, 0], [40, 30, 30, 0],
-    [35, 30, 30, 5], [30, 30, 32, 8], [25, 30, 33, 12],
-  ];
-  // Keep basic ingredients available in endless; cap progression at round 20.
+
   const growth = Math.min(10, Math.max(0, stage - 10));
-  const [common, uncommon, rare, epic] = early[stage - 1] ?? [20 - growth, 30, 35, 15 + growth];
+  const [common, uncommon, rare, epic] = earlyShopChances[stage - 1] ?? [20 - growth, 30, 35, 15 + growth];
   return { common: common / 100, uncommon: uncommon / 100, rare: rare / 100, epic: epic / 100, legendary: 0 };
 }
 
-// Choose a tier by its total chance, then an item uniformly inside that tier.
-// One random draw per offer keeps seeded shopping reproducible.
 export function getShopDistribution(catalog, round) {
   const chances = getShopRarityChances(round);
-  const available = catalog.filter(item => !item.acquisition && chances[getItemRarity(item).id] > 0);
+  const available = catalog.filter(item => !item.acquisition && chances[rarityId(item)] > 0);
   if (!available.length) throw new RangeError('Nenhum item disponível para sortear nesta loja.');
   const counts = new Map();
   for (const item of available) {
-    const id = getItemRarity(item).id;
+    const id = rarityId(item);
     counts.set(id, (counts.get(id) ?? 0) + 1);
   }
   const total = [...counts.keys()].reduce((sum, id) => sum + chances[id], 0);
   let end = 0;
   const distribution = available.map(item => {
-    const id = getItemRarity(item).id;
+    const id = rarityId(item);
     const chance = chances[id] / counts.get(id) / total;
     const start = end;
     end += chance;

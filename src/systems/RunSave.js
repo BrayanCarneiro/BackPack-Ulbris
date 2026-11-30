@@ -78,7 +78,6 @@ export function clearRun(session) {
   catch { return false; }
 }
 
-// No frame polling: only committed UI changes schedule a write.
 export function autoSave(session, onError, { delay = 250 } = {}) {
   const owner = runOwner;
   const belongsToOwner = bindRunSession(session, owner);
@@ -92,7 +91,7 @@ export function autoSave(session, onError, { delay = 250 } = {}) {
     try {
       if (!belongsToOwner) { onError?.(); return; }
       const raw = encodeRun(session, 'shop', owner);
-      // savedAt changes even when gameplay does not.
+
       const state = raw.slice(raw.indexOf(',"phase"'));
       if (state === lastState) return;
       if (synchronizer && storageKey === runSaveKey()) synchronizer.write(raw);

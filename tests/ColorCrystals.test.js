@@ -170,7 +170,7 @@ test('Última Luz limpa a queimadura do golpe que cruza o limiar antes das poç�
   fighter.armor = 0;
   fighter.health = 10;
   const events = combat.advance(1300);
-  // A poção seria consumida antes de o ataque ocorrer; confira a ordem no próprio golpe.
+
   const direct = fight([item('golden-crystal'), item('vampiric-chestplate')]);
   direct.fighters.player.armor = 0;
   direct.fighters.player.health = 9;
@@ -178,7 +178,7 @@ test('Última Luz limpa a queimadura do golpe que cruza o limiar antes das poç�
   hit(direct, 1, {}, healingEvents);
   assert.equal(healingEvents[0].lastLight, true);
   assert.equal(healingEvents[1].damageHealing, true);
-  // Sem poção, o ataque aplica a queimadura e a Última Luz a remove no mesmo passo.
+
   const duel = fight([item('golden-crystal')], [item('flaming-daggers')]);
   duel.random = () => 0;
   duel.fighters.player.health = 9;

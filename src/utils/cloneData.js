@@ -1,4 +1,3 @@
-// Game snapshots contain plain records and arrays. The fallback supports older browsers.
 export function clonePlainData(value, seen = new WeakMap()) {
   if (value === null || typeof value !== 'object') return value;
   if (seen.has(value)) return seen.get(value);

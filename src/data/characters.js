@@ -1,4 +1,3 @@
-// Each character owns both its portrait and its selection scenery.
 export const characters = [
   {
     id: 'arthur', name: 'Arthur', className: 'Cavaleiro',

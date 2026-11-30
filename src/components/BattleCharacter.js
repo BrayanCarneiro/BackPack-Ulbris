@@ -46,7 +46,7 @@ export default class BattleCharacter {
     this.motion.add(this.impact);
     this.impact.add(this.rig);
     this.aura = scene.add.container(0, 0).setVisible(false);
-    // Soft red silhouettes work in Canvas and WebGL without expensive post effects.
+
     for (const [dx, dy, alpha] of [[-5, 0, 0.045], [5, 0, 0.045], [0, -5, 0.045], [0, 5, 0.045], [0, 0, 0.08]]) {
       this.aura.add(scene.add.image(dx, dy, 'arthur-battle-body-burn')
         .setOrigin(0.5, 1).setDisplaySize(bodyWidth + 5, bodyHeight + 5).setAlpha(alpha));
@@ -57,7 +57,7 @@ export default class BattleCharacter {
     this.hand = { x: bodyWidth * 0.44, y: -bodyHeight * 0.44 };
     this.sword = scene.add.image(this.hand.x, this.hand.y, 'arthur-battle-sword', 'rig')
       .setOrigin(0.5, 0.86).setDisplaySize(bodyHeight * 0.164, bodyHeight * 0.82).setAngle(35);
-    // The sword rotates behind the closed fist, keeping the grip held.
+
     this.rig.add([this.aura, this.sword, this.body, this.burnTint]);
     this.attackSprite = scene.add.sprite(0, 0, arthurAttacks.normal.key, 0)
       .setOrigin(180 / 384, 444 / 512).setVisible(false);
@@ -113,7 +113,7 @@ export default class BattleCharacter {
     if (this.attacking || this.ended) return;
     this.attacking = true;
     this.attackVariant = event.critical ? 'critical' : this.nextAttack === 0 ? 'normal' : 'quick';
-    // A critical interrupts the alternation without consuming the next normal move.
+
     if (!event.critical) this.nextAttack = 1 - this.nextAttack;
     const attack = arthurAttacks[this.attackVariant];
     this.attackDurationMs = arthurAttackDuration(this.fighter.weapons, event.critical);
@@ -144,7 +144,7 @@ export default class BattleCharacter {
         : event.healthDamage > 0 ? `−${formatCompactNumber(event.healthDamage)} vida` : this.feedback.text);
     if (this.lowDetail || this.ended || this.shaking || this.reducedMotion || !(event.armorDamage > 0 || event.healthDamage > 0)) return;
     this.shaking = true;
-    // Damage never cancels the independently animated attack.
+
     this.scene.tweens.add({
       targets: this.impact, x: this.player ? -1.7 : 1.7, duration: 24, yoyo: true, repeat: 1,
       onComplete: () => { this.impact.x = 0; this.shaking = false; },

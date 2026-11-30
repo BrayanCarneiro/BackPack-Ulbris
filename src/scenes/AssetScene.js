@@ -3,8 +3,6 @@ import TextButton from '../components/TextButton.js';
 import { theme } from '../config/theme.js';
 import { filterQualityAssets } from '../config/quality.js';
 
-// Startup loads all artwork. Scenes reuse the global textures; the same guard
-// also handles missing textures and PNG fallback without a progress screen.
 export default class AssetScene extends Phaser.Scene {
   constructor(key, assets) {
     super(key);
@@ -54,7 +52,7 @@ export default class AssetScene extends Phaser.Scene {
     const missing = this.missingAssets();
     if (missing.length) {
       if (!this.pngAttempted) {
-        // A WebP decode can fail without loaderror. Check textures themselves.
+
         this.pngAttempted = true;
         this.queueAssets(missing, 'png');
         this.resumeAfterLoad(data);

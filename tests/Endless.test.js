@@ -47,7 +47,7 @@ test('infinito sobe após cada dez batalhas concluídas e permanece em DEUS sem 
   session.continueEndless();
   for (let i = 0; i < 65; i++) {
     assert.equal(session.difficulty, Math.min(9, 5 + Math.floor(i / 10)));
-    // Invalid and duplicate reports cannot advance difficulty.
+
     assert.equal(session.finishBattle('victory'), null);
     fight(session, i === 0 ? 'draw' : i === 1 ? 'defeat' : 'victory');
     assert.equal(session.runResult, null);

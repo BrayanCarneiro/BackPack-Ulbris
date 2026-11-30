@@ -11,12 +11,11 @@ const names = { balanced: 'Viajante', offensive: 'Duelista', defensive: 'Sentine
 const histories = new Map();
 export const opponentName = round => names[profiles[(round - 1) % profiles.length]];
 
-// Persistent NPC training histories: no fabricated results or combat-based loadout selection.
 export function createOpponent(round, seed = 0, { includeHistory = true, difficulty = 3 } = {}) {
   if (!Number.isSafeInteger(round) || round < 1) throw new RangeError('Rodada inválida.');
   if (!Number.isInteger(seed) || seed < 0) throw new RangeError('Semente inválida.');
   const settings = getDifficulty(difficulty);
-  // Mature careers are reused so an endless run never builds an unbounded history.
+
   const trainingRound = Math.min(round, 30);
   const roster = seed % 32;
   const profile = profiles[(round - 1) % profiles.length];
@@ -40,10 +39,10 @@ export function createOpponent(round, seed = 0, { includeHistory = true, difficu
     career.history.push({ round: session.round, actions, gold: session.gold, board });
     career.snapshots.push({ name: names[profile], profile, difficulty, tier: Math.min(3, Math.floor((session.round - 1) / 3)),
       budget: career.income, spent, gold: session.gold, shoppingSpent: career.income - session.gold,
-      // Boards/actions are immutable snapshots; share them internally instead of copying every previous round.
+
       board, history: career.history.map(entry => ({ ...entry })) });
     session.beginBattle();
-    // Complete one real sparring fight before granting the next income or fusion.
+
     const combat = new Combat(board, board, { random: seededRandom(991 + roster * 103 + session.round) });
     combat.advance(180000);
     if (!combat.result) throw new Error('Treino do rival não terminou.');

@@ -72,7 +72,7 @@ test('um item atravessando mochilas adjacentes protege ambas por inteiro', () =>
     items: [{ id: 'bridge', x: 1, y: 0, width: 2, height: 1 }],
   });
   const before = JSON.stringify(board);
-  // The drop hits a free cell of each occupied bag, away from the item itself.
+
   assert.ok(board.move('bag', 'incoming', 0, 1));
   assert.ok(board.move('bag', 'incoming', 3, 1));
   assert.equal(JSON.stringify(board), before);
@@ -213,7 +213,7 @@ test('mochila só destrava após retirar o último item', () => {
   board.move('item', 'item-c', 2, 2);
   board.removeItem('item-a');
   assert.ok(board.move('bag', 'square-bag', 1, 0));
-  // Moving the final item to another bag also releases the original bag.
+
   assert.equal(board.move('item', 'item-c', 6, 2), null);
   assert.equal(board.move('bag', 'square-bag', 1, 0), null);
 });

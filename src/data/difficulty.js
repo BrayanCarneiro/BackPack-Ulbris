@@ -1,4 +1,3 @@
-// Internal settings: difficulty is never shown in the player interface.
 export const difficultyLevels = [
   { name: 'Muito fácil', skill: 'beginner', resources: 0.65, allowance: 0.65, rerolls: 0, stars: false },
   { name: 'Fácil', skill: 'beginner', resources: 0.85, allowance: 0.85, rerolls: 1, stars: false },

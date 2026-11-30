@@ -18,7 +18,6 @@ export const shopCatalog = [
 
 export const getShopCatalog = classId => shopCatalog.filter(item => item.pool === 'general' || item.pool === classId);
 
-// Obtained through fusion, with the training sword's footprint until defined.
 export const ironSword = {
   id: 'iron-sword', pool: 'general', kind: 'item', label: 'Espada de ferro', name: 'Espada de ferro', width: 1, height: 3, price: 6,
   acquisition: 'fusion', rarity: getItemRarity('iron-sword').id,
